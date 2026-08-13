@@ -1,0 +1,28 @@
+node_modules/
+dist/
+build/
+web/dist/
+coverage/
+*.tsbuildinfo
+
+# Local data — never commit databases or transcripts
+.workspace-evidence/
+*.db
+*.db-shm
+*.db-wal
+transcripts/
+imports/
+redacted/
+logs/
+*.log
+
+# Local working notes, kept out of the repository
+Agent*.md
+
+.DS_Store
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+tmp/
