@@ -6,6 +6,7 @@ import { printDoctor, runDoctor } from './commands/doctor.js';
 import { registerWorkspaceCommands } from './commands/workspace.js';
 import { registerRepoCommands } from './commands/repo.js';
 import { registerRelationCommands } from './commands/relation.js';
+import { registerSessionCommands } from './commands/sessions.js';
 
 const VERSION = '0.1.0';
 
@@ -49,6 +50,7 @@ export function buildProgram(): Command {
   registerWorkspaceCommands(program, exec);
   registerRepoCommands(program, exec);
   registerRelationCommands(program, exec);
+  registerSessionCommands(program, exec);
 
   return program;
 }

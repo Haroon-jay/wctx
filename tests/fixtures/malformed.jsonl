@@ -1,0 +1,6 @@
+{"type":"session","id":"malformed-fixture","title":"Session with damaged records","cwd":"/tmp/nowhere"}
+{"role":"user","text":"first message is fine","timestamp":"2026-08-10T09:12:04.000Z"}
+this line is not json at all
+{"role":"assistant","text":"second message is fine"
+{"role":12345,"text":"role is the wrong type"}
+{"role":"assistant","text":"third message is fine","timestamp":"not-a-real-timestamp"}

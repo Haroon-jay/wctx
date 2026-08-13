@@ -100,10 +100,12 @@ CREATE TABLE sessions (
   created_at            TEXT NOT NULL
 );
 
--- Source + external id is the natural key when the adapter provides one. SQLite treats NULLs as
--- distinct in UNIQUE indexes, which is what we want: manual sessions have no external id.
-CREATE UNIQUE INDEX idx_sessions_external ON sessions(source, external_id)
-  WHERE external_id IS NOT NULL;
+-- (source, external_id) is the natural key and duplicate imports are rejected on it in the import
+-- path, but the index is deliberately NOT unique: --force exists precisely to re-import a session
+-- that has since continued, and two snapshots of the same external session are legitimate.
+CREATE INDEX idx_sessions_external ON sessions(source, external_id);
+-- content_hash, by contrast, IS unique: two rows with byte-identical content are always a mistake.
+-- --force stores NULL here, and SQLite treats NULLs as distinct.
 CREATE UNIQUE INDEX idx_sessions_content_hash ON sessions(content_hash)
   WHERE content_hash IS NOT NULL;
 CREATE INDEX idx_sessions_repo ON sessions(primary_repository_id);

@@ -4,6 +4,7 @@ import { openContext } from '../../db/connection.js';
 import { schemaVersion } from '../../db/migrate.js';
 import { LATEST_VERSION } from '../../db/migrations/index.js';
 import { gitVersion, isGitAvailable } from '../../git/repository.js';
+import { describeAdapters } from '../../importers/registry.js';
 import { dim, heading, printJson, println, STATUS_MARK, bold, cyan } from '../output.js';
 import type { GlobalOptions } from '../context.js';
 
@@ -165,6 +166,25 @@ export function runDoctor(global: GlobalOptions): DoctorReport {
           hint: 'Provenance and freshness checks require git.',
         },
   );
+
+  // --- session adapters -----------------------------------------------------
+  // An unavailable adapter is a warning, never a failure: the generic JSONL importer always works,
+  // so a missing Xirp or Claude Code install does not make the installation unhealthy.
+  let config;
+  try {
+    config = loadConfig(p);
+  } catch {
+    config = undefined;
+  }
+  for (const adapter of describeAdapters(config)) {
+    checks.push({
+      name: `adapter: ${adapter.id}`,
+      status: adapter.available ? 'ok' : 'warn',
+      detail:
+        adapter.version === undefined ? adapter.detail : `${adapter.detail} (${adapter.version})`,
+      ...(adapter.hint === undefined ? {} : { hint: adapter.hint }),
+    });
+  }
 
   const healthy = checks.every((check) => check.status !== 'fail');
   return counts === undefined ? { healthy, checks } : { healthy, checks, counts };

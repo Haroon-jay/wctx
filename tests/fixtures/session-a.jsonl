@@ -1,0 +1,15 @@
+{"type":"session","id":"demo-session-a","title":"Document upload fails with session expired","cwd":"__DOCS_UI_PATH__","agent":"claude-code","model":"claude-opus-5","branch":"main","startedAt":"2026-08-10T09:12:00.000Z","endedAt":"2026-08-10T10:04:00.000Z","metadata":{"fixture":true}}
+{"role":"user","text":"Users report the document step fails with 'session expired' when they retry an upload. Can you find out where that comes from?","timestamp":"2026-08-10T09:12:04.000Z"}
+{"role":"assistant","text":"I'll start from the upload hook in the UI and follow the upload path.","timestamp":"2026-08-10T09:12:09.000Z"}
+{"role":"assistant","toolName":"Read","toolInput":{"file_path":"__DOCS_UI_PATH__/src/hooks/useUpload.ts"},"timestamp":"2026-08-10T09:12:11.000Z"}
+{"role":"tool","toolName":"Read","toolOutput":"export function useUpload() { ... await sdk.uploadDocument(blob) ... }","timestamp":"2026-08-10T09:12:12.000Z"}
+{"role":"assistant","text":"The UI does not upload the file itself. useUpload delegates to the Upload SDK via sdk.uploadDocument, so the retry decision is not made here.","timestamp":"2026-08-10T09:12:40.000Z"}
+{"role":"assistant","toolName":"Grep","toolInput":{"pattern":"uploadDocument","path":"__UPLOAD_SDK_PATH__"},"timestamp":"2026-08-10T09:13:02.000Z"}
+{"role":"tool","toolName":"Grep","toolOutput":"__UPLOAD_SDK_PATH__/src/upload/uploadDocument.ts:14: export async function uploadDocument(...)","timestamp":"2026-08-10T09:13:03.000Z"}
+{"role":"assistant","toolName":"Read","toolInput":{"file_path":"__UPLOAD_SDK_PATH__/src/upload/uploadDocument.ts"},"timestamp":"2026-08-10T09:13:10.000Z"}
+{"role":"tool","toolName":"Read","toolOutput":"if (response.status === 419) { return { ok: false, reason: 'session-expired' }; }","timestamp":"2026-08-10T09:13:11.000Z"}
+{"role":"assistant","text":"Found it. uploadDocument in the Upload SDK treats a 419 session-expired response as a terminal failure and returns immediately. There is no retry and no attempt to refresh the upload session, so the UI surfaces the raw failure to the user.","timestamp":"2026-08-10T09:14:20.000Z"}
+{"role":"assistant","toolName":"Bash","toolInput":{"command":"pnpm test --filter upload"},"timestamp":"2026-08-10T09:20:00.000Z"}
+{"role":"tool","toolName":"Bash","toolOutput":"1 failing: uploadDocument retries expired sessions (not implemented)","isError":true,"timestamp":"2026-08-10T09:20:44.000Z"}
+{"role":"user","text":"Where should the retry live?","timestamp":"2026-08-10T09:40:00.000Z"}
+{"role":"assistant","text":"In the Upload SDK, not the UI. Every consumer of uploadDocument needs the same behaviour, and the UI has no way to distinguish a genuinely expired upload session from a recoverable upload failure. One open question: a retry may need a fresh upload session, and it is not clear whether reusing the existing session id is valid after a 419.","timestamp":"2026-08-10T09:41:30.000Z"}
