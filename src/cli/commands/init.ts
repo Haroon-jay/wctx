@@ -34,13 +34,14 @@ export function runInit(global: GlobalOptions): InitResult {
   }
 }
 
-
 export function printInit(result: InitResult, options: { json: boolean }): void {
   if (options.json) {
     printJson(result);
     return;
   }
-  heading(result.createdDatabase ? 'Initialized Workspace Evidence' : 'Workspace Evidence is ready');
+  heading(
+    result.createdDatabase ? 'Initialized Workspace Evidence' : 'Workspace Evidence is ready',
+  );
   keyValues([
     ['data directory', result.home],
     ['database', result.database],

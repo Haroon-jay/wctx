@@ -78,6 +78,8 @@ describe('errors', () => {
 
   it('serializes to a stable JSON shape', () => {
     const json = new WctxError('INVALID_INPUT', 'bad', { hint: 'try again' }).toJSON();
-    expect(json).toMatchObject({ error: { code: 'INVALID_INPUT', message: 'bad', hint: 'try again' } });
+    expect(json).toMatchObject({
+      error: { code: 'INVALID_INPUT', message: 'bad', hint: 'try again' },
+    });
   });
 });

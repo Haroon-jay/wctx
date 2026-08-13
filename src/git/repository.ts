@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, realpathSync } from 'node:fs';
-import { isAbsolute, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, resolve, sep } from 'node:path';
 import { WctxError } from '../shared/errors.js';
 
 /**
@@ -53,14 +53,29 @@ export function gitVersion(): string | undefined {
  * half.
  */
 export function canonicalizePath(input: string): string {
-  const absolute = isAbsolute(input) ? input : resolve(process.cwd(), input);
-  let out: string;
-  try {
-    out = realpathSync(absolute);
-  } catch {
-    out = resolve(absolute);
+  const absolute = resolve(isAbsolute(input) ? input : resolve(process.cwd(), input));
+
+  // realpath only works on paths that exist, but we are routinely handed paths that do not: a file
+  // a session touched and later deleted, or a directory inside a repository we only know by name.
+  // Resolve the longest existing ancestor and re-attach the remainder, so
+  // /var/folders/x/deleted.ts and /private/var/folders/x/deleted.ts still compare equal on macOS.
+  const suffix: string[] = [];
+  let candidate = absolute;
+  for (;;) {
+    try {
+      const resolved = realpathSync(candidate);
+      const out = suffix.length === 0 ? resolved : `${resolved}${sep}${suffix.join(sep)}`;
+      return out.length > 1 && out.endsWith(sep) ? out.slice(0, -1) : out;
+    } catch {
+      const parent = dirname(candidate);
+      if (parent === candidate) {
+        // Reached the filesystem root without finding anything that exists.
+        return absolute.length > 1 && absolute.endsWith(sep) ? absolute.slice(0, -1) : absolute;
+      }
+      suffix.unshift(basename(candidate));
+      candidate = parent;
+    }
   }
-  return out.length > 1 && out.endsWith(sep) ? out.slice(0, -1) : out;
 }
 
 /** Walks up from `path` to the repository root, or undefined when not inside a git repository. */

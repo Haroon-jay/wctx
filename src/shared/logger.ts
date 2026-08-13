@@ -80,8 +80,7 @@ export function createLogger(options: LoggerOptions = {}): Logger {
     info: (m, f) => write('info', m, f),
     warn: (m, f) => write('warn', m, f),
     error: (m, f) => write('error', m, f),
-    child: (extra) =>
-      createLogger({ level, format, bindings: { ...bindings, ...extra } }),
+    child: (extra) => createLogger({ level, format, bindings: { ...bindings, ...extra } }),
   };
 }
 

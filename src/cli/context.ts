@@ -24,6 +24,7 @@ export function globalOptions(raw: Record<string, unknown>): GlobalOptions {
 export function configureLogging(options: GlobalOptions): void {
   const level: LogLevel =
     options.logLevel ??
-    ((process.env.WCTX_LOG_LEVEL as LogLevel | undefined) ?? (options.json ? 'warn' : 'info'));
+    (process.env.WCTX_LOG_LEVEL as LogLevel | undefined) ??
+    (options.json ? 'warn' : 'info');
   setLogger(createLogger({ level, format: options.json ? 'json' : undefined }));
 }

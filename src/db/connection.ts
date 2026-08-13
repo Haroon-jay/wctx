@@ -1,6 +1,13 @@
 import Database from 'better-sqlite3';
 import { existsSync } from 'node:fs';
-import { ensureDirectories, isInitialized, loadConfig, paths, type Config, type Paths } from '../config/index.js';
+import {
+  ensureDirectories,
+  isInitialized,
+  loadConfig,
+  paths,
+  type Config,
+  type Paths,
+} from '../config/index.js';
 import { WctxError } from '../shared/errors.js';
 import { logger } from '../shared/logger.js';
 import { runMigrations, schemaVersion } from './migrate.js';
