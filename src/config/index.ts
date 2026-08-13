@@ -1,0 +1,141 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { z } from 'zod';
+import { WctxError } from '../shared/errors.js';
+
+/**
+ * Ranking weights live in one object so the evaluation can vary them and so the ranking code has
+ * no magic numbers. Values are additive bonuses on top of a normalized FTS relevance score in
+ * [0, 1]; see src/retrieval/ranking.ts.
+ */
+export const RankingWeightsSchema = z.object({
+  ftsRelevance: z.number().default(1),
+  sameRepository: z.number().default(0.35),
+  sameWorkspace: z.number().default(0.25),
+  directRelation: z.number().default(0.3),
+  indirectRelation: z.number().default(0.1),
+  fileOverlap: z.number().default(0.3),
+  symbolOverlap: z.number().default(0.35),
+  freshnessCurrent: z.number().default(0.1),
+  freshnessPossiblyStale: z.number().default(-0.05),
+  freshnessStale: z.number().default(-0.2),
+  confidence: z.number().default(0.15),
+  recency: z.number().default(0.1),
+  /** Half-life in days for the recency term. */
+  recencyHalfLifeDays: z.number().default(45),
+  /** Kind-specific nudges: a decision usually beats a passing mention. */
+  kindBoost: z
+    .record(z.string(), z.number())
+    .default({ finding: 0.05, decision: 0.08, constraint: 0.05, unresolved_question: 0 }),
+});
+
+export type RankingWeights = z.infer<typeof RankingWeightsSchema>;
+
+export const RedactionSchema = z.object({
+  enabled: z.boolean().default(true),
+  /** Extra user-supplied regexes (source strings, applied case-insensitively). */
+  extraPatterns: z.array(z.string()).default([]),
+});
+
+export const RetrievalSchema = z.object({
+  defaultLimit: z.number().int().min(1).max(50).default(5),
+  excerptChars: z.number().int().min(80).max(2000).default(320),
+  includeRelatedRepositories: z.boolean().default(true),
+  /** How many relation hops still count as "related" for retrieval. */
+  maxRelationDepth: z.number().int().min(1).max(4).default(2),
+});
+
+export const XirpSchema = z.object({
+  /** Absolute path to squab's cli.js. Defaults to $CHIRP_SQUAB_PATH at runtime. */
+  squabPath: z.string().optional(),
+});
+
+/**
+ * Nested defaults are written as thunks that parse an empty object: in Zod 4 `.default()` takes a
+ * value of the *output* type, so `.default({})` on a schema whose fields all have defaults is a
+ * type error.
+ */
+export const ConfigSchema = z.object({
+  version: z.literal(1).default(1),
+  /** Never flips to true in this prototype; present so its absence is explicit, not implied. */
+  telemetry: z.literal(false).default(false),
+  ranking: RankingWeightsSchema.default(() => RankingWeightsSchema.parse({})),
+  redaction: RedactionSchema.default(() => RedactionSchema.parse({})),
+  retrieval: RetrievalSchema.default(() => RetrievalSchema.parse({})),
+  xirp: XirpSchema.default(() => XirpSchema.parse({})),
+});
+
+export type Config = z.infer<typeof ConfigSchema>;
+
+export interface Paths {
+  home: string;
+  db: string;
+  transcripts: string;
+  imports: string;
+  redacted: string;
+  logs: string;
+  configFile: string;
+}
+
+/**
+ * Resolution order: explicit `--data-dir`, then `WORKSPACE_EVIDENCE_HOME`, then
+ * `~/.workspace-evidence`.
+ */
+export function resolveHome(dataDir?: string): string {
+  if (dataDir && dataDir.trim() !== '') return resolve(dataDir);
+  const fromEnv = process.env.WORKSPACE_EVIDENCE_HOME;
+  if (fromEnv && fromEnv.trim() !== '') return resolve(fromEnv);
+  return join(homedir(), '.workspace-evidence');
+}
+
+export function paths(dataDir?: string): Paths {
+  const home = resolveHome(dataDir);
+  return {
+    home,
+    db: join(home, 'workspace-evidence.db'),
+    transcripts: join(home, 'transcripts'),
+    imports: join(home, 'imports'),
+    redacted: join(home, 'redacted'),
+    logs: join(home, 'logs'),
+    configFile: join(home, 'config.json'),
+  };
+}
+
+export function ensureDirectories(p: Paths): void {
+  for (const dir of [p.home, p.transcripts, p.imports, p.redacted, p.logs]) {
+    mkdirSync(dir, { recursive: true });
+  }
+}
+
+export function isInitialized(p: Paths): boolean {
+  return existsSync(p.db);
+}
+
+export function loadConfig(p: Paths): Config {
+  if (!existsSync(p.configFile)) return ConfigSchema.parse({});
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(p.configFile, 'utf8'));
+  } catch (cause) {
+    throw new WctxError('INVALID_INPUT', `config.json is not valid JSON: ${p.configFile}`, {
+      hint: 'Fix or delete the file; `wctx init` will rewrite defaults.',
+      cause,
+    });
+  }
+  const parsed = ConfigSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new WctxError('INVALID_INPUT', `config.json failed validation: ${p.configFile}`, {
+      hint: 'Fix or delete the file; `wctx init` will rewrite defaults.',
+      details: { issues: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) },
+    });
+  }
+  return parsed.data;
+}
+
+export function saveConfig(p: Paths, config: Config): void {
+  ensureDirectories(p);
+  writeFileSync(p.configFile, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
+}
+
+export const defaultConfig = (): Config => ConfigSchema.parse({});

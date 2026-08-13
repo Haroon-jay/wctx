@@ -1,0 +1,192 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, realpathSync } from 'node:fs';
+import { isAbsolute, resolve, sep } from 'node:path';
+import { WctxError } from '../shared/errors.js';
+
+/**
+ * Thin, synchronous git wrapper.
+ *
+ * Everything goes through `execFileSync` with an argument array — never a shell string — so a
+ * repository path or branch name containing shell metacharacters cannot become code execution.
+ */
+
+export interface GitExecResult {
+  ok: boolean;
+  stdout: string;
+  stderr: string;
+}
+
+export function git(args: string[], cwd?: string): GitExecResult {
+  try {
+    const stdout = execFileSync('git', args, {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 15_000,
+      maxBuffer: 32 * 1024 * 1024,
+    });
+    return { ok: true, stdout: stdout.trim(), stderr: '' };
+  } catch (error) {
+    const err = error as { stdout?: string; stderr?: string; message?: string };
+    return {
+      ok: false,
+      stdout: (err.stdout ?? '').trim(),
+      stderr: (err.stderr ?? err.message ?? '').trim(),
+    };
+  }
+}
+
+export function isGitAvailable(): boolean {
+  return git(['--version']).ok;
+}
+
+export function gitVersion(): string | undefined {
+  const result = git(['--version']);
+  return result.ok ? result.stdout : undefined;
+}
+
+/**
+ * Canonicalizes a filesystem path: absolute, symlinks resolved, no trailing separator.
+ *
+ * This is the deduplication key for repositories. Without realpath, `/tmp/x` and
+ * `/private/tmp/x` on macOS register as two repositories and split one repository's evidence in
+ * half.
+ */
+export function canonicalizePath(input: string): string {
+  const absolute = isAbsolute(input) ? input : resolve(process.cwd(), input);
+  let out: string;
+  try {
+    out = realpathSync(absolute);
+  } catch {
+    out = resolve(absolute);
+  }
+  return out.length > 1 && out.endsWith(sep) ? out.slice(0, -1) : out;
+}
+
+/** Walks up from `path` to the repository root, or undefined when not inside a git repository. */
+export function findRepositoryRoot(path: string): string | undefined {
+  const start = canonicalizePath(path);
+  if (!existsSync(start)) return undefined;
+  const result = git(['rev-parse', '--show-toplevel'], start);
+  if (!result.ok || result.stdout === '') return undefined;
+  return canonicalizePath(result.stdout);
+}
+
+export function isGitRepository(path: string): boolean {
+  return findRepositoryRoot(path) !== undefined;
+}
+
+export function headCommit(repoPath: string): string | undefined {
+  const result = git(['rev-parse', 'HEAD'], repoPath);
+  return result.ok && result.stdout !== '' ? result.stdout : undefined;
+}
+
+export function shortCommit(sha: string | undefined): string | undefined {
+  return sha === undefined ? undefined : sha.slice(0, 7);
+}
+
+export function currentBranch(repoPath: string): string | undefined {
+  const result = git(['rev-parse', '--abbrev-ref', 'HEAD'], repoPath);
+  return result.ok && result.stdout !== '' && result.stdout !== 'HEAD' ? result.stdout : undefined;
+}
+
+export function remoteUrl(repoPath: string): string | undefined {
+  const result = git(['remote', 'get-url', 'origin'], repoPath);
+  return result.ok && result.stdout !== '' ? result.stdout : undefined;
+}
+
+/**
+ * Best-effort default branch: the remote's HEAD symref when a remote exists, otherwise the
+ * current branch. Never throws — a fresh repository with no remote is normal.
+ */
+export function defaultBranch(repoPath: string): string | undefined {
+  const symref = git(['symbolic-ref', '--short', 'refs/remotes/origin/HEAD'], repoPath);
+  if (symref.ok && symref.stdout.includes('/')) {
+    return symref.stdout.split('/').slice(1).join('/');
+  }
+  return currentBranch(repoPath);
+}
+
+export function commitExists(repoPath: string, sha: string): boolean {
+  if (!/^[0-9a-f]{4,40}$/i.test(sha)) return false;
+  return git(['cat-file', '-e', `${sha}^{commit}`], repoPath).ok;
+}
+
+export function commitTimestamp(repoPath: string, sha: string): string | undefined {
+  const result = git(['show', '-s', '--format=%cI', sha], repoPath);
+  return result.ok && result.stdout !== '' ? result.stdout : undefined;
+}
+
+export interface ChangedFile {
+  path: string;
+  /** git status letter: A added, M modified, D deleted, R renamed, … */
+  status: string;
+}
+
+/**
+ * Files changed between two commits, repository-relative. `to` defaults to HEAD.
+ * Returns undefined when the diff cannot be computed (missing commit, not a repository).
+ */
+export function changedFilesBetween(
+  repoPath: string,
+  from: string,
+  to = 'HEAD',
+): ChangedFile[] | undefined {
+  const result = git(['diff', '--name-status', '-M', `${from}..${to}`], repoPath);
+  if (!result.ok) return undefined;
+  if (result.stdout === '') return [];
+  const files: ChangedFile[] = [];
+  for (const line of result.stdout.split('\n')) {
+    const parts = line.split('\t');
+    const status = parts[0];
+    if (status === undefined) continue;
+    // Renames look like: R100\told/path\tnew/path — record both sides so a reference to the old
+    // path is still recognised as changed.
+    if (status.startsWith('R') && parts.length >= 3) {
+      const oldPath = parts[1];
+      const newPath = parts[2];
+      if (oldPath !== undefined) files.push({ path: oldPath, status: 'R' });
+      if (newPath !== undefined) files.push({ path: newPath, status: 'R' });
+      continue;
+    }
+    const path = parts[1];
+    if (path !== undefined) files.push({ path, status: status.charAt(0) });
+  }
+  return files;
+}
+
+export function fileExistsAtCommit(repoPath: string, sha: string, filePath: string): boolean {
+  return git(['cat-file', '-e', `${sha}:${filePath}`], repoPath).ok;
+}
+
+export function requireGit(): void {
+  if (!isGitAvailable()) {
+    throw new WctxError('GIT_UNAVAILABLE', 'git was not found on PATH', {
+      hint: 'Install git, or ensure it is on PATH for this shell.',
+    });
+  }
+}
+
+/** Snapshot of a repository's current git state, used at registration and import time. */
+export interface GitSnapshot {
+  root: string;
+  head?: string;
+  branch?: string;
+  remote?: string;
+  defaultBranch?: string;
+}
+
+export function snapshot(path: string): GitSnapshot | undefined {
+  const root = findRepositoryRoot(path);
+  if (root === undefined) return undefined;
+  const snap: GitSnapshot = { root };
+  const head = headCommit(root);
+  if (head !== undefined) snap.head = head;
+  const branch = currentBranch(root);
+  if (branch !== undefined) snap.branch = branch;
+  const remote = remoteUrl(root);
+  if (remote !== undefined) snap.remote = remote;
+  const def = defaultBranch(root);
+  if (def !== undefined) snap.defaultBranch = def;
+  return snap;
+}

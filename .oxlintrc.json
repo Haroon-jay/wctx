@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error", "suspicious": "warn", "pedantic": "off" },
+  "rules": {
+    "eqeqeq": "error",
+    "no-console": "off",
+    "typescript/no-explicit-any": "warn",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }]
+  },
+  "ignorePatterns": ["dist/**", "node_modules/**", "web/dist/**", "coverage/**"]
+}
