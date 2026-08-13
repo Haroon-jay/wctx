@@ -7,6 +7,8 @@ import { registerWorkspaceCommands } from './commands/workspace.js';
 import { registerRepoCommands } from './commands/repo.js';
 import { registerRelationCommands } from './commands/relation.js';
 import { registerSessionCommands } from './commands/sessions.js';
+import { registerEvidenceCommands } from './commands/evidence.js';
+import { registerSearchCommand } from './commands/search.js';
 
 const VERSION = '0.1.0';
 
@@ -51,6 +53,9 @@ export function buildProgram(): Command {
   registerRepoCommands(program, exec);
   registerRelationCommands(program, exec);
   registerSessionCommands(program, exec);
+  // Registered after sessions: `sessions finalize` attaches to the sessions command group.
+  registerEvidenceCommands(program, exec);
+  registerSearchCommand(program, exec);
 
   return program;
 }

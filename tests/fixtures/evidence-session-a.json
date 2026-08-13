@@ -1,0 +1,51 @@
+{
+  "summary": "Investigated document upload failures reported as 'session expired'. The Docs UI delegates file upload to the Upload SDK, and the Upload SDK's uploadDocument path treats a 419 session-expired response as terminal, returning it to the caller without retrying or refreshing the upload session. The retry belongs in the Upload SDK, not the UI.",
+  "findings": [
+    {
+      "title": "Docs UI delegates document upload to the Upload SDK",
+      "body": "useUpload does not upload the file itself. It calls sdk.uploadDocument(blob) and surfaces whatever the SDK returns, so the UI has no opportunity to distinguish a recoverable upload failure from a genuinely expired upload session.",
+      "confidence": 0.95,
+      "repository": "docs-ui-demo",
+      "files": [
+        { "path": "src/hooks/useUpload.ts", "symbol": "useUpload", "relation": "read" }
+      ]
+    },
+    {
+      "title": "Upload SDK uploadDocument does not retry after session expiration",
+      "body": "uploadDocument treats an HTTP 419 session-expired response as a terminal failure: it returns { ok: false, reason: 'session-expired' } immediately, with no retry and no attempt to refresh the upload session. Every consumer therefore sees a hard failure on what is often a recoverable condition, which is what users experience as the document step breaking when they retry an upload.",
+      "confidence": 0.87,
+      "repository": "upload-sdk-demo",
+      "files": [
+        {
+          "path": "src/upload/uploadDocument.ts",
+          "symbol": "uploadDocument",
+          "lineStart": 14,
+          "relation": "read"
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Implement the upload retry in the Upload SDK, not in the Docs UI",
+      "body": "Every consumer of uploadDocument needs the same recovery behaviour, and the UI cannot tell a recoverable upload failure from an expired upload session. Putting the retry in the SDK fixes it once for all consumers; putting it in the UI duplicates it per consumer and still leaves the SDK returning a misleading terminal failure.",
+      "confidence": 0.8,
+      "repository": "upload-sdk-demo",
+      "files": [
+        {
+          "path": "src/upload/uploadDocument.ts",
+          "symbol": "uploadDocument",
+          "relation": "mentioned"
+        }
+      ]
+    }
+  ],
+  "unresolvedQuestions": [
+    {
+      "title": "Should a retry reuse the existing upload session or create a new one?",
+      "body": "After a 419 it is unclear whether the upload session id is still valid. Reusing it may fail again for the same reason; creating a new one may orphan the original upload and double-count an attempt against rate limits. This needs an answer from the storage API side before the retry is implemented.",
+      "confidence": 0.5,
+      "repository": "storage-api-demo"
+    }
+  ]
+}
