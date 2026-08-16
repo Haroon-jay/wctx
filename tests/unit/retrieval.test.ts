@@ -42,7 +42,9 @@ describe('FTS query construction', () => {
     // "no such column: demo".
     expect(toMatchQuery('upload-sdk-demo')).toBe('"upload-sdk-demo"');
     expect(toMatchQuery('uploadDocument:')).toBe('"uploadDocument"');
-    expect(toMatchQuery('a AND b')).toBe('"a" OR "AND" OR "b"');
+    // FTS5 operator keywords are quoted when they survive as ordinary words. AND/OR/NOT are also
+    // stopwords and so are dropped first; NEAR is not, and must be quoted rather than parsed.
+    expect(toMatchQuery('NEAR upload')).toBe('"NEAR" OR "upload"');
     expect(toMatchQuery('NEAR')).toBe('"NEAR"');
     expect(toMatchQuery('say "hi"')).toBe('"hi" OR "say"');
     expect(toMatchQuery('((()))')).toBeUndefined();
@@ -60,8 +62,27 @@ describe('FTS query construction', () => {
     }
   });
 
+  it('drops stopwords so a nonsense question cannot match everything', () => {
+    // The bug: "in" and "the" made every stored document a candidate under OR semantics, and
+    // normalized relevance then presented the least-bad of them as a confident top hit.
+    expect(toMatchQuery('quantum tunnelling in the build pipeline')).toBe(
+      '"quantum" OR "tunnelling" OR "build" OR "pipeline"',
+    );
+    expect(toMatchQuery('Has document upload expiration been investigated?')).toBe(
+      '"document" OR "upload" OR "expiration" OR "investigated"',
+    );
+    // Domain words that look like glue are kept.
+    expect(toMatchQuery('session error retry fail')).toBe(
+      '"session" OR "error" OR "retry" OR "fail"',
+    );
+    // A query made only of stopwords keeps its tokens rather than becoming unsearchable.
+    expect(toMatchQuery('how is it')).toBe('"how" OR "is" OR "it"');
+    // Stopwords are also excluded from overlap scoring.
+    expect(queryTerms('has the upload been investigated')).toEqual(['upload', 'investigated']);
+  });
+
   it('supports AND and prefix modes and column restriction', () => {
-    expect(toMatchQuery('a b', { operator: 'and' })).toBe('"a" AND "b"');
+    expect(toMatchQuery('upload retry', { operator: 'and' })).toBe('"upload" AND "retry"');
     expect(toMatchQuery('upload', { prefix: true })).toBe('"upload"*');
     expect(toMatchQuery('upload', { columns: ['title', 'body'] })).toBe(
       '{title body} : ("upload")',

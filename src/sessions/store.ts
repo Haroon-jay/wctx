@@ -272,7 +272,7 @@ export function importSession(
     });
 
     if (primaryRepository !== undefined) {
-      linkRepository(db, sessionId, primaryRepository.id, 'primary');
+      linkRepository(db, sessionId, primaryRepository.id, 'primary', startCommit);
     }
 
     // --- events ------------------------------------------------------------
@@ -377,16 +377,48 @@ function relativeTo(repositoryPath: string, absolutePath: string): string {
   return absolutePath.startsWith(prefix) ? absolutePath.slice(prefix.length) : absolutePath;
 }
 
+/**
+ * Links a repository to a session, recording that repository's own HEAD.
+ *
+ * The commit is per-repository because provenance is per-repository: a finding about uploadSdk needs
+ * uploadSdk's SHA, not the SHA of whichever repository the session happened to run in.
+ */
 export function linkRepository(
   db: Db,
   sessionId: string,
   repositoryId: string,
   role: 'primary' | 'referenced' | 'modified' | 'related',
+  headCommitOverride?: string,
 ): void {
+  let head = headCommitOverride;
+  if (head === undefined) {
+    const repository = getRepositoryById(db, repositoryId);
+    if (repository !== undefined && existsSync(repository.path)) {
+      head = headCommit(repository.path);
+    }
+  }
   db.prepare(
-    `INSERT OR IGNORE INTO session_repositories (session_id, repository_id, role)
-     VALUES (?, ?, ?)`,
-  ).run(sessionId, repositoryId, role);
+    `INSERT INTO session_repositories (session_id, repository_id, role, head_commit)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT (session_id, repository_id, role)
+       DO UPDATE SET head_commit = COALESCE(excluded.head_commit, head_commit)`,
+  ).run(sessionId, repositoryId, role, head ?? null);
+}
+
+/** The commit this session saw in a given repository, if it was recorded. */
+export function sessionRepositoryCommit(
+  db: Db,
+  sessionId: string,
+  repositoryId: string,
+): string | undefined {
+  const row = db
+    .prepare<[string, string], { head_commit: string | null }>(
+      `SELECT head_commit FROM session_repositories
+        WHERE session_id = ? AND repository_id = ? AND head_commit IS NOT NULL
+        LIMIT 1`,
+    )
+    .get(sessionId, repositoryId);
+  return row?.head_commit ?? undefined;
 }
 
 interface StoredTranscript {
@@ -496,16 +528,21 @@ export function listSessions(db: Db, options: ListSessionsOptions = {}): StoredS
 export function listSessionRepositories(
   db: Db,
   sessionId: string,
-): Array<{ slug: string; role: string }> {
+): Array<{ slug: string; role: string; commit?: string }> {
   return db
-    .prepare<[string], { slug: string; role: string }>(
-      `SELECT r.slug, sr.role
+    .prepare<[string], { slug: string; role: string; head_commit: string | null }>(
+      `SELECT r.slug, sr.role, sr.head_commit
          FROM session_repositories sr
          JOIN repositories r ON r.id = sr.repository_id
         WHERE sr.session_id = ?
         ORDER BY CASE sr.role WHEN 'primary' THEN 0 WHEN 'modified' THEN 1 ELSE 2 END, r.slug`,
     )
-    .all(sessionId);
+    .all(sessionId)
+    .map((row) => ({
+      slug: row.slug,
+      role: row.role,
+      ...(row.head_commit === null ? {} : { commit: row.head_commit }),
+    }));
 }
 
 export interface SessionEventRow {

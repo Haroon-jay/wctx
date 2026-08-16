@@ -97,10 +97,16 @@ describe('session import', () => {
 
     // This is the core claim: a session that ran in docs-ui is linked to uploadSdk because it read
     // a file there. That link is what makes the evidence findable from uploadSdk later.
-    expect(repositories).toEqual([
+    expect(repositories.map(({ slug, role }) => ({ slug, role }))).toEqual([
       { slug: 'docs-ui-demo', role: 'primary' },
       { slug: 'upload-sdk-demo', role: 'referenced' },
     ]);
+
+    // Each link records that repository's own HEAD, which is what lets evidence about uploadSdk be
+    // anchored to a uploadSdk commit rather than to docs-ui's.
+    const commits = repositories.map((entry) => entry.commit);
+    expect(commits.every((commit) => /^[0-9a-f]{40}$/.test(commit ?? ''))).toBe(true);
+    expect(new Set(commits).size).toBe(2);
   });
 
   it('stores event file paths relative to their own repository', () => {

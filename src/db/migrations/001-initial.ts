@@ -115,6 +115,14 @@ CREATE TABLE session_repositories (
   session_id    TEXT NOT NULL REFERENCES sessions(id)     ON DELETE CASCADE,
   repository_id TEXT NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
   role          TEXT NOT NULL CHECK (role IN ('primary','referenced','modified','related')),
+  /**
+   * HEAD of *this* repository when the session was imported.
+   *
+   * Per-repository on purpose. A session that ran in docs-ui and recorded a finding about uploadSdk
+   * must attach uploadSdk's commit to that finding: docs-ui's SHA does not exist in uploadSdk, so
+   * inheriting it would make every cross-repository freshness check return unknown.
+   */
+  head_commit   TEXT,
   PRIMARY KEY (session_id, repository_id, role)
 );
 

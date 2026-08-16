@@ -19,6 +19,136 @@
 const FTS_KEYWORDS = new Set(['and', 'or', 'not', 'near']);
 
 /**
+ * Stopwords, dropped from the query.
+ *
+ * This is a correctness fix, not an optimisation. Queries arrive as natural-language questions
+ * ("Has document upload expiration been investigated?") and are matched with OR semantics, so a
+ * single common word makes *every* document a candidate: "quantum tunnelling in the build pipeline"
+ * matched all stored evidence purely on "in" and "the", and normalized relevance then presented the
+ * least-bad of those as a confident top hit. Feeding an agent irrelevant evidence is worse than
+ * returning nothing.
+ *
+ * The list is deliberately small and English-only — it removes grammatical glue, never anything
+ * that could be a domain term. Note that `error`, `fail`, `session`, and similar are *not* here.
+ */
+const STOPWORDS = new Set([
+  'a',
+  'about',
+  'after',
+  'all',
+  'also',
+  'am',
+  'an',
+  'and',
+  'any',
+  'are',
+  'as',
+  'at',
+  'be',
+  'because',
+  'been',
+  'before',
+  'being',
+  'but',
+  'by',
+  'can',
+  'could',
+  'did',
+  'do',
+  'does',
+  'doing',
+  'done',
+  'for',
+  'from',
+  'had',
+  'has',
+  'have',
+  'having',
+  'he',
+  'her',
+  'here',
+  'him',
+  'his',
+  'how',
+  'i',
+  'if',
+  'in',
+  'into',
+  'is',
+  'it',
+  'its',
+  'just',
+  'may',
+  'me',
+  'might',
+  'more',
+  'most',
+  'must',
+  'my',
+  'no',
+  'nor',
+  'of',
+  'on',
+  'only',
+  'or',
+  'other',
+  'our',
+  'out',
+  'over',
+  'own',
+  'same',
+  'she',
+  'should',
+  'so',
+  'some',
+  'such',
+  'than',
+  'that',
+  'the',
+  'their',
+  'them',
+  'then',
+  'there',
+  'these',
+  'they',
+  'this',
+  'those',
+  'to',
+  'too',
+  'under',
+  'up',
+  'us',
+  'very',
+  'was',
+  'we',
+  'were',
+  'what',
+  'when',
+  'where',
+  'which',
+  'while',
+  'who',
+  'whom',
+  'why',
+  'will',
+  'with',
+  'would',
+  'you',
+  'your',
+]);
+
+const isStopword = (token: string): boolean => STOPWORDS.has(token.toLowerCase());
+
+/**
+ * Removes stopwords, but never everything: a query made only of stopwords keeps its tokens, because
+ * returning "no searchable terms" for `"how"` would be less useful than searching for it.
+ */
+function dropStopwords(tokens: string[]): string[] {
+  const content = tokens.filter((token) => token.includes(' ') || !isStopword(token));
+  return content.length > 0 ? content : tokens;
+}
+
+/**
  * Splits query text into searchable tokens.
  *
  * `-` and `_` are kept inside tokens because identifiers and file names rely on them
@@ -64,7 +194,7 @@ export interface MatchQueryOptions {
  * (in which case the caller should skip the FTS query rather than send a syntax error).
  */
 export function toMatchQuery(input: string, options: MatchQueryOptions = {}): string | undefined {
-  const tokens = tokenizeQuery(input);
+  const tokens = dropStopwords(tokenizeQuery(input));
   if (tokens.length === 0) return undefined;
 
   const operator = options.operator ?? 'or';
@@ -97,5 +227,5 @@ export function queryTerms(input: string): string[] {
   return tokenizeQuery(input)
     .flatMap((token) => token.split(/\s+/))
     .map((token) => token.toLowerCase())
-    .filter((token) => token.length > 1 && !FTS_KEYWORDS.has(token));
+    .filter((token) => token.length > 1 && !FTS_KEYWORDS.has(token) && !isStopword(token));
 }

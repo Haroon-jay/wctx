@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import type { Db } from '../db/connection.js';
 import {
@@ -5,12 +6,12 @@ import {
   getRepositoryById,
   getRepositoryBySlug,
 } from '../catalog/repositories.js';
-import { canonicalizePath } from '../git/repository.js';
+import { canonicalizePath, headCommit } from '../git/repository.js';
 import { removeEvidenceFromIndex, reindexEvidence } from '../retrieval/index-writer.js';
 import { notFound } from '../shared/errors.js';
 import { newId } from '../shared/ids.js';
 import { nowIso } from '../shared/time.js';
-import { requireSession, updateSession } from '../sessions/store.js';
+import { requireSession, sessionRepositoryCommit, updateSession } from '../sessions/store.js';
 import {
   EvidenceInput,
   FinalizeSessionInput,
@@ -176,9 +177,10 @@ export function createEvidence(db: Db, options: CreateEvidenceOptions): Evidence
       body: parsed.body,
       confidence: parsed.confidence ?? null,
       status: parsed.status,
-      // Provenance defaults to the commit the session started at: that is the state of the code the
-      // claim was made against, and it is what freshness compares to HEAD.
-      sourceCommit: parsed.sourceCommit ?? session.startCommit ?? null,
+      // Provenance is resolved for the repository the evidence is *about*: the commit that
+      // repository was at when the session ran. Falling back to the session's own start commit
+      // would attach a SHA from a different repository, which no freshness check could resolve.
+      sourceCommit: resolveSourceCommit(db, session, repositoryId, parsed.sourceCommit),
       extractor: options.extractor ?? null,
       reviewed: parsed.reviewed ? 1 : 0,
       now,
@@ -208,6 +210,38 @@ export function createEvidence(db: Db, options: CreateEvidenceOptions): Evidence
   })();
 
   return requireEvidence(db, id);
+}
+
+/**
+ * Chooses the commit an evidence item is anchored to.
+ *
+ * Order: an explicit commit, then the HEAD recorded for that repository when the session was
+ * imported, then the session's own start commit but *only* when the evidence is about the session's
+ * primary repository, then the repository's current HEAD as a last resort. Returning null is better
+ * than returning a SHA from the wrong repository: freshness reports `unknown` honestly, instead of
+ * failing to resolve a commit that was never in that repository's history.
+ */
+function resolveSourceCommit(
+  db: Db,
+  session: { id: string; primaryRepositoryId?: string; startCommit?: string },
+  repositoryId: string | undefined,
+  explicit: string | undefined,
+): string | null {
+  if (explicit !== undefined) return explicit;
+  if (repositoryId === undefined) return session.startCommit ?? null;
+
+  const recorded = sessionRepositoryCommit(db, session.id, repositoryId);
+  if (recorded !== undefined) return recorded;
+
+  if (repositoryId === session.primaryRepositoryId && session.startCommit !== undefined) {
+    return session.startCommit;
+  }
+
+  const repository = getRepositoryById(db, repositoryId);
+  if (repository !== undefined && existsSync(repository.path)) {
+    return headCommit(repository.path) ?? null;
+  }
+  return null;
 }
 
 function resolveRepositoryId(db: Db, ref: string): string | undefined {

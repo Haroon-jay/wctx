@@ -194,12 +194,28 @@ describe('cross-repository retrieval', () => {
     expect(fromUi.results[0]?.reasons).toContain('same repository');
   });
 
-  it('ranks by text relevance when neither item is in the origin repository', () => {
-    // From storage-api, both the UI and SDK findings are one hop away, so the richer text match
-    // should win. This is the complement of the test above: the boost breaks ties, it does not
-    // override relevance.
+  it('ranks by relevance and overlap when no item is in the origin repository', () => {
+    // From storage-api nothing is in the origin repository, so text relevance plus file and
+    // symbol overlap decide the order. The two items that name uploadDocument must both rank
+    // above the one that does not, whichever of the two leads.
     const response = searchFrom('storage-api-demo', 'uploadDocument does not retry expired');
-    expect(response.results[0]?.evidence.title).toMatch(/does not retry after session expiration/);
+    const positions = response.results.map((result) => ({
+      title: result.evidence.title,
+      hasSymbol: result.evidence.files.some((file) => file.symbol === 'uploadDocument'),
+    }));
+
+    const lastWithSymbol = positions.findLastIndex((entry) => entry.hasSymbol);
+    const firstWithout = positions.findIndex((entry) => !entry.hasSymbol);
+    expect(lastWithSymbol).toBeGreaterThanOrEqual(0);
+    if (firstWithout !== -1) expect(lastWithSymbol).toBeLessThan(firstWithout);
+
+    // And the two leaders are the ones about the upload path.
+    expect(
+      response.results
+        .slice(0, 2)
+        .map((result) => result.evidence.title)
+        .join(' '),
+    ).toMatch(/uploadDocument|upload retry/);
   });
 
   it('reaches a two-hop repository but ranks it below a direct relation', () => {

@@ -9,6 +9,7 @@ import { registerRelationCommands } from './commands/relation.js';
 import { registerSessionCommands } from './commands/sessions.js';
 import { registerEvidenceCommands } from './commands/evidence.js';
 import { registerSearchCommand } from './commands/search.js';
+import { registerRuntimeCommands } from './commands/runtime.js';
 
 const VERSION = '0.1.0';
 
@@ -56,6 +57,7 @@ export function buildProgram(): Command {
   // Registered after sessions: `sessions finalize` attaches to the sessions command group.
   registerEvidenceCommands(program, exec);
   registerSearchCommand(program, exec);
+  registerRuntimeCommands(program, exec);
 
   return program;
 }

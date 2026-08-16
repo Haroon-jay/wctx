@@ -8,5 +8,8 @@ export default defineConfig({
     // isolated but must not race on the same SQLite file.
     pool: 'forks',
     testTimeout: 30_000,
+    // Integration hooks build three real git repositories and import a session; the 10s default
+    // hook timeout is not enough for that under parallel load.
+    hookTimeout: 60_000,
   },
 });
