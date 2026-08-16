@@ -18,7 +18,10 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "demo:setup": "tsx scripts/create-demo-workspace.ts",
+    "demo": "tsx scripts/run-demo.ts",
+    "demo:seed": "tsx scripts/seed-demo-session.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.0.0",
