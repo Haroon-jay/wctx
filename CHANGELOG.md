@@ -73,6 +73,17 @@ verifies it through MCP.
 - `pnpm eval` — three ranking configurations over a synthetic 15-query corpus.
 - 159 tests (unit and integration against real SQLite and real git repositories).
 
+### Post-brief additions
+
+- `wctx capture`: one command that imports the current session if needed and records what it learned,
+  defaulting to the ambient session. The MCP `finalize_session` tool resolves-or-imports the same way,
+  so an agent passes its own session id and never learns an internal one.
+- Renamed to `wctx` (command, package, product), with `~/.wctx` and `WCTX_HOME`. The pre-rename
+  directory, environment variable, and database filename are all still resolved, so an existing store
+  is never orphaned.
+- `search_session_evidence` accepts `excludeSessionId`, so evidence an agent recorded in its own
+  session is not returned back to it as if it were prior work.
+
 ### Notable bugs found and fixed during the build
 
 Each was found by a test or by using the tool, and each is described in the commit that fixed it.
@@ -91,3 +102,10 @@ Each was found by a test or by using the tool, and each is described in the comm
   sessions it should have matched.
 - An explicitly configured Xirp CLI path silently fell back to the environment.
 - `slugify` kept the combining marks that NFKD separates out.
+- The Xirp adapter handled only one of two `--session-history` payload shapes; the other passed
+  validation while yielding nothing, so importing a **real** session produced no repository, branch,
+  or commit. Found only by testing against a live session rather than fixtures.
+- The rename's own compatibility shim was destroyed by the rename: a bulk find-and-replace collapsed
+  `['WCTX_HOME', 'WORKSPACE_EVIDENCE_HOME']` to `['WCTX_HOME', 'WCTX_HOME']`, silently deleting the
+  legacy environment-variable fallback. The database filename fallback was missing entirely, so an
+  existing store reported "database missing" while full of data. Both now covered by tests.

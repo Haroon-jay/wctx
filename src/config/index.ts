@@ -93,7 +93,10 @@ const DEFAULT_HOME = '.wctx';
 export function resolveHome(dataDir?: string): string {
   if (dataDir && dataDir.trim() !== '') return resolve(dataDir);
 
-  for (const variable of ['WCTX_HOME', 'WCTX_HOME']) {
+  // Note the second name is the pre-rename variable and must stay spelled out: a bulk find-and-replace
+  // during the rename collapsed this array to ['WCTX_HOME', 'WCTX_HOME'], silently deleting the
+  // legacy fallback it exists to provide. Covered by tests/unit/config.test.ts.
+  for (const variable of ['WCTX_HOME', 'WORKSPACE_EVIDENCE_HOME']) {
     const fromEnv = process.env[variable];
     if (fromEnv && fromEnv.trim() !== '') return resolve(fromEnv);
   }
@@ -105,11 +108,29 @@ export function resolveHome(dataDir?: string): string {
   return existsSync(legacy) ? legacy : preferred;
 }
 
+const LEGACY_DB = 'workspace-evidence.db';
+const DEFAULT_DB = 'wctx.db';
+
+/**
+ * Resolves the database filename, preferring the current name but using the pre-rename one when
+ * that is the file that actually exists.
+ *
+ * The directory fallback alone was not enough: renaming the *file* orphaned existing stores just as
+ * effectively as renaming the folder would have, and the failure looked like "database missing" on a
+ * store full of data.
+ */
+function resolveDbPath(home: string): string {
+  const preferred = join(home, DEFAULT_DB);
+  if (existsSync(preferred)) return preferred;
+  const legacy = join(home, LEGACY_DB);
+  return existsSync(legacy) ? legacy : preferred;
+}
+
 export function paths(dataDir?: string): Paths {
   const home = resolveHome(dataDir);
   return {
     home,
-    db: join(home, 'wctx.db'),
+    db: resolveDbPath(home),
     transcripts: join(home, 'transcripts'),
     imports: join(home, 'imports'),
     redacted: join(home, 'redacted'),
