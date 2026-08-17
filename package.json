@@ -1,7 +1,6 @@
 {
   "name": "workspace-evidence-mcp",
   "version": "0.1.0",
-  "private": true,
   "description": "Cross-repository session context for coding agents. Local-first MCP server + CLI.",
   "type": "module",
   "engines": {
@@ -38,5 +37,7 @@
     "tsx": "^4.23.12",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10"
-  }
+  },
+  "license": "MIT",
+  "author": "Haroon Jawad"
 }

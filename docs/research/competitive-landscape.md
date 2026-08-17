@@ -112,3 +112,88 @@ large MCP tool surface.
 > Existing tools remember *what you told them* or *what your code looks like*. Workspace Evidence
 > remembers *what a finished session in a related repository figured out* — with the session,
 > commit, files, and symbols attached, and a staleness check on top.
+
+---
+
+## Addendum: DeepSeek Harness (reviewed 2026-08-17)
+
+[deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) — TypeScript, MIT,
+~148k stars. A full coding-agent harness ("Everything is a Plugin", built on `cordis`) with 40+
+packages, including `packages/session/` and `packages/session-query/`. Reviewed because it is the
+largest project that ships session search as a first-class subsystem.
+
+**It is a harness, not a competitor** — the same category as Claude Code, Codex, and Xirp. That makes
+it primarily an *adapter target* (see below). But its session subsystem is the closest independent
+design to this project's, so the overlaps are informative.
+
+### Where it independently arrived at the same answers
+
+| Their package | Our equivalent | Note |
+|---|---|---|
+| `session-query-sqlite` — "session queries with SQLite full-text search" | `src/retrieval/` | Same bet: SQLite FTS, no embeddings ([ADR 0002](../decisions/0002-fts-before-embeddings.md)) |
+| `session-title` — deterministic fallback plus optional model-backed providers, only one may register | `EvidenceExtractor` providers | Deterministic path always works; the LLM path is optional and unmounted by default |
+| `session-persistence` seam with `-jsonl` and `-sqlite` backends | `SessionAdapter` seam | Interface first, concrete backends behind it |
+| `tool-session-query` model guidance: "Use `session_search` to find relevant work from prior sessions… Follow a useful hit with `session_trace`… when you need lineage" | Our server instructions | Progressive disclosure, reached independently |
+
+Convergence on FTS-over-SQLite and on a deterministic-with-optional-LLM seam is reassuring: two
+independent designs, one of them very well resourced, made the same call.
+
+### What we adopted from it
+
+**Self-match prevention.** Their current-session search "stops immediately before the step that
+invoked it, so the active assistant output and logged tool call cannot match themselves." We had no
+equivalent: an agent that called `finalize_session` and then searched within the same session would
+retrieve its own just-written evidence and could treat it as independent corroboration from prior
+work. `search_session_evidence` now accepts `excludeSessionId`, and the filter also covers the
+related-sessions list. Evidence is only useful as a *prior*.
+
+### Where we deliberately differ
+
+- **Their cross-session authorization is cwd equality.** "Cross-session access requires exact equality
+  between the target and caller session `cwd` values; a caller without `cwd` can inspect only itself."
+  So a 148k-star harness ships session search that is, by design, confined to a single working
+  directory. That is the precise boundary this project exists to cross: our scope is a declared
+  multi-repository workspace with directional relations, and a result from another repository arrives
+  with the reason it was selected. The overlap is real; the boundary is the opposite one.
+- **They deny the model a result limit** ("search never exposes provider cursors, offsets, page sizes,
+  or a model-controlled limit"). We expose a bounded `limit` (1–20, default 5). Theirs is the stricter
+  choice for prompt-cache stability; ours is bounded enough that a flood is impossible, and lets an
+  agent ask for one result when that is all it needs.
+- **They separate the complete result from the rendered text** via a mountable `spill-policy`, so
+  truncation is a deployment decision. We truncate in `format.ts`. Theirs is cleaner in principle and
+  is the right shape if output policy ever needs to vary; for one CLI plus one MCP server it would be
+  indirection without a second caller.
+- **They ship telemetry** (`session-telemetry-otel`, modes `FULL` / `FEEDBACK_ONLY` / `DISABLED`, with
+  redaction). We ship none, in any mode.
+- **We did not adopt the plugin kernel.** Every subsystem there is a `cordis` plugin registering on a
+  `ctx.*` key. That earns its keep across 40+ packages and third-party plugins; for a single-purpose
+  local tool it would be ceremony, and the seams that matter (adapters, extractors, catalog provider)
+  are already interfaces.
+
+### As a future adapter target
+
+`session-persistence-jsonl` writes one append-only log per session, with a first line that is
+remarkably close to our own generic-JSONL header convention:
+
+```json
+{ "type": "session", "version": …, "id": …, "cwd": …, "createdAt": …, "parentSession": …, "agentPreset": … }
+```
+
+`cwd` gives repository attribution and `parentSession` gives lineage. Two things a DSH adapter would
+have to handle that our generic importer does not:
+
+1. **Compression.** The default artifact is `session.jsonl.zstd` — concatenated Zstandard frames, one
+   for the header plus one per append batch. Node has built-in zstd, so this is tractable. A log
+   written with `compression: 'none'` is plain JSONL and our generic adapter should already read the
+   header today.
+2. **Packed chunk rows.** With `packChunks` enabled (the default), runs of ≥3 consecutive
+   `assistant/chunk` deltas are collapsed into one row (`text-chunks` / `reasoning-chunks` /
+   `tool-call-chunks`) carrying `seq0`/`time0` plus per-member `dt` gaps. An adapter must decode those
+   rows or it will mis-read the log.
+
+On-disk layout: `<root>/--<normalized-cwd>--/<encoded-id>/session.jsonl.zstd`. The root is
+deployment-configured with no default, so discovery would need it from config rather than a guessed
+path — unlike Claude Code's fixed `~/.claude/projects`.
+
+Added to the roadmap; not built, because it needs a real DSH installation to verify against and this
+project's rule is that an adapter ships only when its format is confirmed against live data.

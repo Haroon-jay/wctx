@@ -258,6 +258,13 @@ const SearchInput = z.object({
     .optional()
     .describe('Restrict to specific evidence kinds.'),
   limit: z.number().int().min(1).max(20).optional().describe('Maximum results. Default 5.'),
+  excludeSessionId: z
+    .string()
+    .optional()
+    .describe(
+      'Your own session id, if it has been imported. Excludes it from results so evidence you ' +
+        'recorded in this session is not returned back to you as if it were prior work.',
+    ),
 });
 
 const searchSessionEvidence: ToolDefinition<typeof SearchInput> = {
@@ -281,6 +288,7 @@ const searchSessionEvidence: ToolDefinition<typeof SearchInput> = {
         : { includeRelatedRepositories: input.includeRelatedRepositories }),
       ...(input.kinds === undefined ? {} : { kinds: input.kinds as EvidenceKind[] }),
       ...(input.limit === undefined ? {} : { limit: input.limit }),
+      ...(input.excludeSessionId === undefined ? {} : { excludeSessionId: input.excludeSessionId }),
     });
 
     return {

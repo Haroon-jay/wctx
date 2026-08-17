@@ -62,3 +62,31 @@ Honest list. Updated as the build proceeds; nothing here is aspirational.
   The process boundary is the security boundary.
 - **Unproven beyond prototype corpus sizes.** SQLite/FTS5 will go much further, but nothing here
   has been measured against a large real corpus.
+
+## Measured rather than assumed
+
+Added after the evaluation (`pnpm eval`, see [`docs/evaluation.md`](docs/evaluation.md)):
+
+- **The topology signals are not proven to improve *recall*.** On the evaluation corpus, plain FTS5
+  found the right item in the top five just as often as the shipped configuration. What topology
+  measurably improved was ordering (MRR 0.839 → 0.867), repository attribution (0.93 → 1.00), and
+  exclusion of unrelated repositories (0.20 → 0.00 results per query). A harder corpus is needed
+  before claiming more.
+- **The evaluation corpus is written by the same person who wrote the queries.** Shared vocabulary
+  inflates every configuration equally; it does not explain the differences between them, but it does
+  mean absolute rates are not predictive.
+- **Latency figures (1.6–1.9 ms median) are a warm-cache floor** on a 316 KB database, not a benchmark.
+
+## Prototype-specific
+
+- **No web UI.** The requirements lists it as the first thing to cut, and it was cut in favour of a polished
+  CLI, honest documentation, and a reproducible evaluation.
+- **Migration 001 was edited twice during the build** rather than superseded, because no database had
+  been released. From 0.1.0 onward, schema changes must add a new numbered migration.
+- **The optional LLM extractor is not implemented.** The class exists to document what an
+  implementation would require; the core product works without it.
+- **Automatic session finalization does not exist.** Evidence is recorded only when an agent calls
+  `finalize_session` or a human runs `wctx sessions finalize`. The harness `stop` hook that would
+  automate it is confirmed to exist but installing one mutates harness configuration, so it was left
+  out.
+

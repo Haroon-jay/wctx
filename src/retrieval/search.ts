@@ -46,6 +46,14 @@ export interface SearchOptions {
   kinds?: EvidenceKind[];
   /** Include superseded and disputed items. Default false. */
   includeInactive?: boolean;
+  /**
+   * Session to exclude from results — normally the caller's own.
+   *
+   * Without this, an agent that records evidence and later searches in the same session retrieves
+   * what it just wrote and can mistake it for independent corroboration from prior work. Evidence is
+   * only useful as a *prior*, so the caller's own contribution is withheld.
+   */
+  excludeSessionId?: string;
   limit?: number;
   /** Multiplier for FTS candidates relative to `limit`. Exposed for the evaluation harness. */
   candidateFactor?: number;
@@ -161,6 +169,9 @@ export function search(db: Db, config: Config, options: SearchOptions): SearchRe
   for (const [index, row] of rows.entries()) {
     const evidence = loadEvidence(db, row.evidence_id);
     if (evidence === undefined) continue;
+    if (options.excludeSessionId !== undefined && evidence.sessionId === options.excludeSessionId) {
+      continue;
+    }
     if (
       options.disableScopeFilter !== true &&
       !passesFilters(evidence, options, {
@@ -205,7 +216,7 @@ export function search(db: Db, config: Config, options: SearchOptions): SearchRe
               LIMIT ?`,
           )
           .all(matchQuery, 5)
-          .filter((row) => !evidenceSessionIds.has(row.id))
+          .filter((row) => row.id !== options.excludeSessionId && !evidenceSessionIds.has(row.id))
           .map((row) => ({
             id: row.id,
             title: row.title,

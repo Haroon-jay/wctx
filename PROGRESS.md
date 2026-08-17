@@ -1,68 +1,132 @@
 # Progress
 
-Continuity file. Updated at the end of every phase so a fresh agent session can continue
-without reconstructing the project. Newest phase last.
+Continuity file. Updated at the end of every phase so a fresh agent session can continue without
+reconstructing the project.
 
-Environment recorded at start: Node v24.3.0, pnpm 11.5.1, git 2.41.0, macOS (darwin 25.5.0),
-Xirp 0.12.1.
+Environment: Node v24.3.0, pnpm 11.5.1, git 2.41.0, macOS (darwin 25.5.0), Xirp 0.12.1,
+SQLite 3.53.4, TypeScript 7.0.2.
+
+**Current state: the vertical slice is complete and the definition of done is met except for the
+optional web UI.** 159 tests passing; `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm demo`, and
+`pnpm eval` all pass.
 
 ---
 
-## Phase 0 + 1 — Preflight and research (complete)
+## Phases 0–1 — Preflight and research ✅
 
-### What was completed
+Research docs in `docs/research/`, ADRs in `docs/decisions/`.
 
-- Inspected the target directory. It contained only the requirements and an empty git repository
-  (`master`, zero commits). Nothing was overwritten.
-- Created `PROGRESS.md`, `DECISIONS.md`, `KNOWN_LIMITATIONS.md`, `.gitignore`, `README.md`.
-- Researched Xirp session access **read-only** and found a documented export path (see below).
-- Researched the current MCP TypeScript server API, Backstage/Portal catalog modelling, and ten
-  comparable open-source projects.
-- Wrote `docs/research/{xirp,mcp,portal-backstage,competitive-landscape}.md` and
-  `docs/decisions/000{1,2,3}-*.md`.
+**Key outcome:** the Xirp adapter did not need to be a stub. Xirp publishes `$CHIRP_SQUAB_PATH` to
+every session process, and that CLI exposes two read-only, versioned, harness-agnostic commands
+(`--session-history` → `squab.session-history/v2`, `session-parse` → `squab.session-parsed/v1`). Xirp
+does not own the transcript; the harness does. Every claim is labelled CONFIRMED / LIKELY / UNKNOWN
+with the command that establishes it.
 
-### What was tested
+Deviation recorded: the requirementspecifies `@modelcontextprotocol/sdk`, current official docs use
+`@modelcontextprotocol/server` v2. We followed the docs ([ADR 0003](docs/decisions/0003-mcp-server-package.md)).
 
-Nothing executable exists yet. Research claims were verified by running the commands recorded in
-`docs/research/xirp.md` ("Reproducing this research") and by reading each competitor's own README
-plus GitHub API metadata.
+## Phase 2 — Scaffold ✅
 
-### Key research outcome
+Strict TypeScript, Vitest, oxlint (typescript-eslint does not support TS 7), Prettier, SQLite schema
+with three FTS5 indexes, transactional migration runner, error taxonomy with stable exit codes,
+stderr-only logger, `wctx init`, `wctx doctor`.
 
-The Xirp adapter does **not** have to be a stub. Xirp publishes `CHIRP_SQUAB_PATH` to every
-session process, and that CLI offers two read-only, versioned, harness-agnostic commands:
+## Phase 3 — Catalog ✅
+
+Workspaces, repositories (deduplicated on realpath), many-to-many membership, directional typed
+relations traversed in both directions, `CatalogProvider` seam, FTS5 query builder, CLI for all three.
+
+## Phase 4 — Session adapters ✅
+
+`SessionAdapter` interface; generic-JSONL, Claude Code, and Xirp adapters; deterministic extraction;
+cross-repository attribution with repository-relative paths; transcript copy plus redacted copy;
+duplicate detection; `wctx sessions discover/import/list/show/delete`.
+
+Xirp adapter verified live: it discovered this build's own session with the correct cwd and message
+count.
+
+## Phase 5 — Evidence and search ✅
+
+Evidence table for all seven kinds; extractor providers (deterministic, fixture, manual, documented
+LLM placeholder); FTS5 candidates plus explainable ranking; scope as a filter; agent-facing formatting
+with token budgets, trust preamble, and injection neutralization; `wctx search`, `wctx evidence`,
+`wctx sessions finalize`.
+
+The requirements's critical acceptance test passes.
+
+## Phases 6–7 — MCP server and git freshness ✅
+
+Seven MCP tools (one write), resources plus templates, verified against a real JSON-RPC handshake via
+`scripts/mcp-probe.mjs`. Freshness diffs referenced files between source commit and HEAD with
+`unknown` as a first-class answer; verdicts cached.
+
+## Phase 8 — Demo ✅
+
+`pnpm demo`: five beats, deterministic, offline, no credentials. Three synthetic repositories created
+outside the product repo, its own data directory.
+
+## Phase 10 — Evaluation ✅
+
+`pnpm eval`: 3 configurations × 15 queries over 28 evidence items in 4 repositories / 2 workspaces.
+Results in `docs/evaluation-results.json`, methodology and limitations in `docs/evaluation.md`.
+
+Honest outcome: the corpus is not hard enough to differentiate hit-rate (top-5 = 1.00 everywhere).
+Topology measurably improved ordering (MRR 0.839 → 0.867), made repository attribution exact, and
+eliminated unrelated-repository results (0.20 → 0.00 per query).
+
+## Phase 11 — Documentation ✅
+
+README, `docs/architecture.md`, `docs/security.md`, `docs/demo.md`, `docs/evaluation.md`,
+`docs/portfolio/{project-summary,resume-bullets}.md`, `docs/launch/linkedin-draft.md`, CHANGELOG,
+CONTRIBUTING, LICENSE (MIT — all runtime dependencies are MIT; TypeScript is Apache-2.0 and dev-only),
+KNOWN_LIMITATIONS, FINAL_REPORT.
+
+---
+
+## What was tested
+
+`pnpm test` — 159 tests across 9 files. Unit tests cover path normalization, slug validation, FTS
+query escaping, ranking boosts, redaction, adapter normalization, and migrations. Integration tests
+run against real SQLite databases and real git repositories in temp directories, covering catalog
+duplication, session import and attribution, the cross-repository acceptance test, freshness
+classification, and the MCP tool surface.
+
+Manually verified: the CLI end to end, the MCP wire protocol via `scripts/mcp-probe.mjs`, `pnpm demo`,
+`pnpm eval`, and the compiled `dist/` CLI.
+
+## Important assumptions
+
+- Xirp research covers **one version** (0.12.1) and **one harness** (`claude`). `codex` / `gemini`
+  ParsedSession message shapes are unverified; the adapter pins schema strings and fails loudly.
+- Xirp delegating MCP configuration to the harness is LIKELY, not CONFIRMED.
+- Migration 001 was edited twice during the build (index uniqueness, per-repository commit column)
+  because no database had been released. From 0.1.0 onward, add new numbered migrations instead.
+- Ranking weights are hand-chosen and were *not* tuned against the evaluation.
+
+## Current known failures
+
+None. No skipped or flaky tests.
+
+## What remains
+
+**Phase 9 — web UI (optional).** The requirements lists it as the first thing to cut, and the CLI is
+polished. If built: overview, workspace, repository, session, evidence, and search pages over the
+existing service layer (`web/` with React + Vite), no duplicated SQL, freshness badges.
+
+Backlog beyond the prototype, highest value first — see FINAL_REPORT.md for detail:
+
+1. Automatic finalization via a harness `stop` hook.
+2. A harder evaluation corpus with near-duplicate findings.
+3. Conflict detection and supersession suggestions.
+4. Xirp adapter hardening across versions and harnesses.
+5. Backstage `catalog-info.yaml` import behind the existing seam.
+
+## Exact next command
 
 ```bash
-node "$CHIRP_SQUAB_PATH" --session-history          # squab.session-history/v2
-node "$CHIRP_SQUAB_PATH" session-parse <id>         # squab.session-parsed/v1
-```
+# Verify the current state from a clean checkout:
+pnpm install && pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm demo
 
-`--session-history` gives `sessionId`, `currentAgent`, `currentPath` (the underlying harness
-transcript), and `cwd` (repository attribution). `session-parse` gives normalized messages with
-role, timestamp, a `message` / `tool_use` type discriminator, and the original harness record under
-`raw`. Xirp itself does not own the transcript; the harness does.
-
-### Important assumptions
-
-- Only Xirp 0.12.1 with the `claude` harness was observed. `codex` / `gemini` ParsedSession message
-  shapes are unverified, so the adapter validates the schema envelope and fails loudly on mismatch.
-- MCP configuration appears to be delegated by Xirp to the underlying harness (LIKELY, not
-  CONFIRMED) — so documenting standard Claude Code / Codex MCP config is the plan.
-- The requirements deviates from current MCP docs on the package name; we follow the docs
-  (`@modelcontextprotocol/server` v2). Recorded in `docs/decisions/0003-mcp-server-package.md`.
-
-### Current known failures
-
-None.
-
-### What remains
-
-Phases 2–11 (scaffold → catalog → sessions → evidence/search → MCP → git freshness → demo → web
-UI → evaluation → docs).
-
-### Exact next command
-
-```bash
-# Phase 2: project scaffold
-pnpm init && pnpm add -D typescript tsx vitest @types/node
+# If continuing with the optional web UI (Phase 9):
+pnpm create vite web --template react-ts
 ```

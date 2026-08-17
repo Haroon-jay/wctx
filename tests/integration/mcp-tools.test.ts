@@ -128,6 +128,28 @@ describe('MCP tools', () => {
       expect(result.text).toContain('No matching evidence');
     });
 
+    it("withholds the caller's own session so evidence cannot echo back to itself", () => {
+      // Without this, an agent that calls finalize_session and then searches in the same session
+      // retrieves what it just wrote and can treat it as independent corroboration.
+      const withoutExclusion = callTool(context(), 'search_session_evidence', {
+        query: 'uploadDocument retry',
+        currentPath: demo.uploadSdk,
+      });
+      expect((withoutExclusion.data as { results: unknown[] }).results.length).toBeGreaterThan(0);
+
+      const withExclusion = callTool(context(), 'search_session_evidence', {
+        query: 'uploadDocument retry',
+        currentPath: demo.uploadSdk,
+        excludeSessionId: demo.session.id,
+      });
+      const results = (withExclusion.data as { results: Array<{ source: { sessionId: string } }> })
+        .results;
+      expect(results.every((result) => result.source.sessionId !== demo.session.id)).toBe(true);
+      // All demo evidence comes from that one session, so the honest answer is "nothing".
+      expect(withExclusion.text).toContain('No matching evidence');
+      expect(withExclusion.isError).toBeUndefined();
+    });
+
     it('rejects invalid input with a readable message', () => {
       const empty = callTool(context(), 'search_session_evidence', { query: '' });
       expect(empty.isError).toBe(true);
