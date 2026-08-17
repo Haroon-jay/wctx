@@ -11,6 +11,7 @@ import { registerEvidenceCommands } from './commands/evidence.js';
 import { registerSearchCommand } from './commands/search.js';
 import { registerRuntimeCommands } from './commands/runtime.js';
 import { registerCaptureCommand } from './commands/capture.js';
+import { registerInstructionsCommand } from './commands/instructions.js';
 
 const VERSION = '0.1.0';
 
@@ -60,6 +61,7 @@ export function buildProgram(): Command {
   registerSearchCommand(program, exec);
   registerRuntimeCommands(program, exec);
   registerCaptureCommand(program, exec);
+  registerInstructionsCommand(program, exec);
 
   return program;
 }

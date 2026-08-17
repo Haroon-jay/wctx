@@ -150,8 +150,9 @@ The server ships instructions telling the agent to:
 4. call `finalize_session` at the end of substantive work, attaching the repository each finding is
    *about* and the files and symbols it concerns.
 
-Adding the same guidance to your project's `CLAUDE.md` or `AGENTS.md` makes step 2 habitual, which is
-where most of the value is.
+`wctx instructions --write` installs that guidance into your project's `CLAUDE.md` / `AGENTS.md`,
+which is what makes steps 2 and 4 habitual rather than remembered. It writes between markers, so
+re-running after an upgrade updates the block in place instead of appending a second copy.
 
 ## Recording a demo
 

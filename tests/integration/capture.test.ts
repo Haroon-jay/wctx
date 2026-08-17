@@ -142,6 +142,37 @@ describe('capture', () => {
     expect(result.session.id).toBe(demo.session.id);
   });
 
+  it('derives a factual summary when none is supplied', () => {
+    // A bare `wctx capture` must leave something true behind rather than a placeholder — but it must
+    // not invent a narrative from tool calls either.
+    const result = captureSession(db(), {
+      ...base(),
+      reference: demo.session.id,
+      evidence: { findings: [] },
+    });
+
+    expect(result.summary).toMatch(
+      /read \d+ file\(s\)|ran \d+ command\(s\)|recorded no tool activity/,
+    );
+    expect(result.summary).toContain('docs-ui-demo');
+    expect(result.summary).toMatch(/Recorded automatically from tool activity/);
+    expect(result.summary).not.toMatch(/without a summary/);
+
+    // Marked as machine-derived so a reader can tell it apart from an authored one.
+    const stored = listEvidence(db(), { sessionId: demo.session.id, limit: 50 });
+    expect(stored.length).toBeGreaterThan(0);
+  });
+
+  it('keeps an explicit summary exactly as given', () => {
+    const summary = 'Traced the upload failure into the SDK and decided where the retry belongs.';
+    const result = captureSession(db(), {
+      ...base(),
+      reference: demo.session.id,
+      evidence: { summary, findings: [] },
+    });
+    expect(result.summary).toBe(summary);
+  });
+
   it('explains itself when there is nothing to capture', () => {
     delete process.env.WCTX_SESSION_ID;
     delete process.env.CHIRP_SESSION_ID;

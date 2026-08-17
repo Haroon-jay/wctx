@@ -3,7 +3,7 @@ import type { Db } from '../db/connection.js';
 import { detectAdapter, getAdapter } from '../importers/registry.js';
 import type { AdapterId } from '../importers/adapter.js';
 import { finalizeSession, type FinalizeResult } from '../evidence/store.js';
-import { getSession, importSession, type StoredSession } from './store.js';
+import { getSession, importSession, sessionActivity, type StoredSession } from './store.js';
 import { isWctxError, notFound, WctxError } from '../shared/errors.js';
 import { logger } from '../shared/logger.js';
 
@@ -34,7 +34,8 @@ export interface CaptureOptions {
   storeTranscript?: boolean;
   /** The evidence payload, minus the session id, which capture resolves. */
   evidence: {
-    summary: string;
+    /** Omit to have a factual summary derived from the session's recorded tool activity. */
+    summary?: string;
     findings?: unknown[];
     decisions?: unknown[];
     unresolvedQuestions?: unknown[];
@@ -129,6 +130,38 @@ export function resolveOrImportSession(
   }
 }
 
+/**
+ * Builds a factual summary from what the session actually did.
+ *
+ * Used when the caller supplies none. It is deliberately dull: counts and file names, no
+ * interpretation. A bare `wctx capture` should leave something true behind rather than a placeholder
+ * string, but inventing a narrative from tool calls would be exactly the confident nonsense this
+ * project refuses to generate — the interesting summary has to come from whoever was in the session.
+ */
+export function deterministicSummary(db: Db, session: StoredSession): string {
+  const activity = sessionActivity(db, session.id);
+  const modified = [...activity.filesEdited, ...activity.filesWritten];
+
+  const parts: string[] = [];
+  if (activity.filesRead.length > 0) parts.push(`read ${activity.filesRead.length} file(s)`);
+  if (modified.length > 0) parts.push(`modified ${modified.length} file(s)`);
+  if (activity.commands.length > 0) parts.push(`ran ${activity.commands.length} command(s)`);
+  if (activity.searches.length > 0) parts.push(`ran ${activity.searches.length} search(es)`);
+  if (activity.errors > 0) parts.push(`hit ${activity.errors} error(s)`);
+
+  const where = session.primaryRepositorySlug ?? 'an unattributed repository';
+  const what = parts.length === 0 ? 'recorded no tool activity' : parts.join(', ');
+  const notable = modified.slice(0, 5);
+
+  return (
+    `${session.title} — in ${where}, this session ${what}. ` +
+    (notable.length === 0
+      ? 'No files were modified.'
+      : `Files changed: ${notable.join(', ')}${modified.length > notable.length ? `, and ${modified.length - notable.length} more` : ''}.`) +
+    ' Recorded automatically from tool activity; no findings were supplied.'
+  );
+}
+
 export function captureSession(db: Db, options: CaptureOptions): CaptureResult {
   const reference = options.reference ?? ambientSessionReference();
   if (reference === undefined) {
@@ -141,10 +174,19 @@ export function captureSession(db: Db, options: CaptureOptions): CaptureResult {
 
   const { session, imported } = resolveOrImportSession(db, reference, options);
 
+  const suppliedSummary = options.evidence.summary?.trim();
+  const summary =
+    suppliedSummary === undefined || suppliedSummary === ''
+      ? deterministicSummary(db, session)
+      : suppliedSummary;
+
   const finalized = finalizeSession(
     db,
-    { ...options.evidence, sessionId: session.id },
-    { extractor: options.extractor ?? 'capture' },
+    { ...options.evidence, summary, sessionId: session.id },
+    {
+      extractor:
+        options.extractor ?? (suppliedSummary === undefined ? 'capture:deterministic' : 'capture'),
+    },
   );
 
   // Re-read: finalize updates the summary and status.

@@ -123,8 +123,23 @@ Or just ask your agent to do it — *"record what we learned"* — and it calls 
 its own session id. It never needs to know an internal id, and calling it repeatedly in one session
 accumulates evidence rather than duplicating the session.
 
-Adding that instruction to your `CLAUDE.md` or `AGENTS.md` is what turns this from a tool you
-remember to use into one that just accretes.
+### Making it proactive
+
+An agent only does this if something tells it to, and the strongest place to say so is the project's
+own agent file — those are read on every request:
+
+```bash
+wctx instructions          # print the guidance
+wctx instructions --write   # install it into CLAUDE.md / AGENTS.md (idempotent)
+```
+
+The guidance covers when to search (before investigating anything non-trivial), when to record (root
+causes, decisions with rationale, hard-won constraints, unresolved questions, surprises), and what
+*not* to record. That is the difference between a tool you remember to use and one that accretes.
+
+With no summary supplied at all, `wctx capture` derives a factual one from the session's recorded tool
+activity — file counts, commands, errors, files changed. Dull on purpose: inventing a narrative from
+tool calls would be exactly the confident nonsense this project refuses to produce.
 
 ## Core concepts
 

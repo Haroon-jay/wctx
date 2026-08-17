@@ -98,10 +98,11 @@ export function registerCaptureCommand(program: Command, exec: Exec): void {
                 : (JSON.parse(readFileSync(options.jsonInput, 'utf8')) as Record<string, unknown>);
 
             const evidence = {
-              summary:
-                options.summary ??
-                (fromFile?.summary as string | undefined) ??
-                'Session captured without a summary.',
+              // Left undefined on purpose when unspecified: captureSession then derives a factual
+              // summary from recorded activity instead of storing a placeholder.
+              ...((options.summary ?? (fromFile?.summary as string | undefined)) === undefined
+                ? {}
+                : { summary: options.summary ?? (fromFile?.summary as string) }),
               findings: (fromFile?.findings as unknown[]) ?? options.finding.map(toItem),
               decisions: (fromFile?.decisions as unknown[]) ?? options.decision.map(toItem),
               unresolvedQuestions:
