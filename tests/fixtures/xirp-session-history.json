@@ -1,0 +1,37 @@
+{
+  "$comment": "Real payload shapes captured from `squab --session-history` (Xirp 0.12.1), with session ids, paths, and the home directory replaced by synthetic values. Both shapes are here because handling only the list form silently lost repository attribution on a real import: the single-manifest payload passed validation while yielding no manifest. Regenerate with the snippet in the test.",
+  "byId": {
+    "schema": "squab.session-history/v2",
+    "kind": "manifest",
+    "manifest": {
+      "schema": "squab.session-manifest/v2",
+      "sessionId": "00000000-1111-4222-8333-444444444444",
+      "cwd": "/repos/demo-repo",
+      "createdAt": "2026-08-13T17:26:53.761Z",
+      "currentAgent": "claude",
+      "currentPath": "/home/user/.claude/projects/-repos-demo-repo/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee.jsonl",
+      "history": [
+        {
+          "agent": "claude",
+          "path": "/home/user/.claude/projects/-repos-demo-repo/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee.jsonl",
+          "spawnedAt": "2026-08-13T17:26:53.761Z"
+        }
+      ]
+    }
+  },
+  "list": {
+    "schema": "squab.session-history/v2",
+    "kind": "list",
+    "cwd": "/repos/demo-repo",
+    "count": 1,
+    "manifests": [
+      {
+        "sessionId": "00000000-1111-4222-8333-444444444444",
+        "currentAgent": "claude",
+        "currentPath": "/home/user/.claude/projects/-repos-demo-repo/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee.jsonl",
+        "historyLength": 1,
+        "createdAt": "2026-08-13T17:26:53.761Z"
+      }
+    ]
+  }
+}

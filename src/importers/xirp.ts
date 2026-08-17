@@ -45,24 +45,63 @@ import {
  */
 
 const HISTORY_SCHEMA = 'squab.session-history/v2';
+const MANIFEST_SCHEMA = 'squab.session-manifest/v2';
 const PARSED_SCHEMA = 'squab.session-parsed/v1';
 
 const ManifestSchema = z.object({
+  schema: z.string().optional(),
   sessionId: z.string(),
   currentAgent: z.string().optional(),
   currentPath: z.string().optional(),
   historyLength: z.number().optional(),
   createdAt: z.string().optional(),
   cwd: z.string().optional(),
+  /** Present on the single-manifest form: one entry per harness leg. */
+  history: z
+    .array(
+      z.object({
+        agent: z.string().optional(),
+        path: z.string().optional(),
+        spawnedAt: z.string().optional(),
+      }),
+    )
+    .optional(),
 });
 
-const HistorySchema = z.object({
-  schema: z.string(),
-  kind: z.string().optional(),
-  cwd: z.string().optional(),
-  count: z.number().optional(),
-  manifests: z.array(ManifestSchema).default([]),
-});
+/**
+ * `--session-history` returns two different shapes under the same schema string, distinguished by
+ * `kind`:
+ *
+ *   kind: "list"     → { manifests: [ … ] }   (no id argument)
+ *   kind: "manifest" → { manifest: { … } }    (with an id argument)
+ *
+ * Both are accepted. Getting this wrong is not hypothetical: an earlier version handled only the list
+ * form, and because `manifests` defaulted to an empty array the single-manifest payload *passed*
+ * validation while yielding no manifest at all. The adapter then fell back to the ParsedSession path,
+ * which carries no working directory — so importing a real session produced no repository, no branch,
+ * and no commit. Validation has to reject a shape it does not understand rather than quietly return
+ * nothing.
+ */
+const HistorySchema = z
+  .object({
+    schema: z.string(),
+    kind: z.string().optional(),
+    cwd: z.string().optional(),
+    count: z.number().optional(),
+    manifests: z.array(ManifestSchema).optional(),
+    manifest: ManifestSchema.optional(),
+  })
+  .refine((value) => value.manifests !== undefined || value.manifest !== undefined, {
+    message: 'session-history payload contains neither "manifests" nor "manifest"',
+  });
+
+/** Normalizes either payload shape into a list of manifests. */
+function manifestsOf(
+  payload: z.infer<typeof HistorySchema>,
+): Array<z.infer<typeof ManifestSchema>> {
+  if (payload.manifest !== undefined) return [payload.manifest];
+  return payload.manifests ?? [];
+}
 
 const ParsedMessageSchema = z.object({
   id: z.string().optional(),
@@ -169,7 +208,7 @@ export class XirpAdapter implements SessionAdapter {
 
     return {
       available: true,
-      detail: `${parsed.data.manifests.length} session(s) visible for the current directory`,
+      detail: `${manifestsOf(parsed.data).length} session(s) visible for the current directory`,
       version: `${HISTORY_SCHEMA}, ${process.env.CHIRP_VERSION ?? 'version unknown'}`,
     };
   }
@@ -198,7 +237,7 @@ export class XirpAdapter implements SessionAdapter {
     }
 
     const found: DiscoveredSession[] = [];
-    for (const manifest of parsed.data.manifests) {
+    for (const manifest of manifestsOf(parsed.data)) {
       const discovered: DiscoveredSession = {
         adapter: this.id,
         reference: manifest.sessionId,
@@ -253,8 +292,14 @@ export class XirpAdapter implements SessionAdapter {
     ) {
       logger.debug('xirp: delegating to the claude-code adapter', { harnessPath });
       const delegate = new ClaudeCodeAdapter().load(harnessPath, options);
+      // The manifest's cwd is authoritative for the Xirp session even when the harness transcript
+      // omits it, so it fills any gap rather than being discarded.
+      const cwd = delegate.cwd ?? manifest?.cwd;
+      const repositoryPath = options.repositoryPath ?? delegate.repositoryPath ?? manifest?.cwd;
       return {
         ...delegate,
+        ...(cwd === undefined ? {} : { cwd }),
+        ...(repositoryPath === undefined ? {} : { repositoryPath }),
         // Keep Xirp as the source and its session id as the external id: that id is stable across
         // harness moves, while the harness id identifies only the latest leg.
         source: 'xirp',
@@ -267,7 +312,7 @@ export class XirpAdapter implements SessionAdapter {
             harnessSessionId: parsed.sessionId ?? null,
             harnessAgent: manifest?.currentAgent ?? null,
             harnessTranscript: harnessPath,
-            historyLength: manifest?.historyLength ?? null,
+            historyLength: manifest?.historyLength ?? manifest?.history?.length ?? null,
             xirpVersion: process.env.CHIRP_VERSION ?? null,
             parsedVia: 'harness-transcript',
           },
@@ -361,7 +406,7 @@ export class XirpAdapter implements SessionAdapter {
           sessionId,
           harnessSessionId: parsed.sessionId ?? null,
           harnessAgent: parsed.agent ?? manifest?.currentAgent ?? null,
-          historyLength: manifest?.historyLength ?? null,
+          historyLength: manifest?.historyLength ?? manifest?.history?.length ?? null,
           xirpVersion: process.env.CHIRP_VERSION ?? null,
           parsedVia: 'squab-session-parse',
           schema: parsed.schema,
@@ -387,24 +432,42 @@ export class XirpAdapter implements SessionAdapter {
     squab: string,
     sessionId: string,
   ): z.infer<typeof ManifestSchema> | undefined {
-    // A manifest lookup by id works regardless of the current directory.
-    const payload = this.run(squab, ['--session-history', sessionId], { tolerateFailure: true });
-    const single = payload === undefined ? undefined : HistorySchema.safeParse(payload);
-    if (single?.success === true) {
-      if (single.data.schema !== HISTORY_SCHEMA) {
-        throw new AdapterSchemaMismatch(this.id, HISTORY_SCHEMA, single.data.schema);
-      }
-      const found = single.data.manifests.find((entry) => entry.sessionId === sessionId);
-      if (found !== undefined) {
-        return single.data.cwd === undefined
-          ? found
-          : { ...found, cwd: found.cwd ?? single.data.cwd };
-      }
+    // A lookup by id works regardless of the current directory and returns the single-manifest form.
+    const byId = this.readHistory(squab, ['--session-history', sessionId], sessionId);
+    if (byId !== undefined) return byId;
+
+    // Fall back to the list form, which is filtered by the process working directory. This keeps
+    // attribution working if the by-id shape changes again.
+    return this.readHistory(squab, ['--session-history'], sessionId);
+  }
+
+  private readHistory(
+    squab: string,
+    args: string[],
+    sessionId: string,
+  ): z.infer<typeof ManifestSchema> | undefined {
+    const payload = this.run(squab, args, { tolerateFailure: true });
+    if (payload === undefined) return undefined;
+
+    const parsed = HistorySchema.safeParse(payload);
+    if (!parsed.success) {
+      logger.debug('xirp: unrecognized session-history payload', { args: args.join(' ') });
+      return undefined;
+    }
+    if (parsed.data.schema !== HISTORY_SCHEMA) {
+      throw new AdapterSchemaMismatch(this.id, HISTORY_SCHEMA, parsed.data.schema);
     }
 
-    // Some builds return the manifest object directly rather than wrapped in a list.
-    const direct = payload === undefined ? undefined : ManifestSchema.safeParse(payload);
-    return direct?.success === true ? direct.data : undefined;
+    const found = manifestsOf(parsed.data).find((entry) => entry.sessionId === sessionId);
+    if (found === undefined) return undefined;
+    if (found.schema !== undefined && found.schema !== MANIFEST_SCHEMA) {
+      throw new AdapterSchemaMismatch(this.id, MANIFEST_SCHEMA, found.schema);
+    }
+
+    // The list form carries cwd at the top level; the single-manifest form carries it per manifest.
+    return found.cwd === undefined && parsed.data.cwd !== undefined
+      ? { ...found, cwd: parsed.data.cwd }
+      : found;
   }
 
   private parseSession(
