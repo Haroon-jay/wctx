@@ -53,6 +53,15 @@ export interface SearchOptions {
   weights?: Partial<Config['ranking']>;
   /** Prefix-match query tokens. Slightly better recall, slightly worse precision. */
   prefix?: boolean;
+  /**
+   * Disables topology *filtering* (not ranking), so results from unrelated repositories are
+   * allowed through.
+   *
+   * Exists for the evaluation's plain-FTS baseline: scoping is itself a topology feature, and
+   * leaving it enabled would flatter the baseline and understate what the topology contributes.
+   * Not exposed on the CLI or MCP surfaces.
+   */
+  disableScopeFilter?: boolean;
 }
 
 export interface SearchResult extends ScoredEvidence {
@@ -153,6 +162,7 @@ export function search(db: Db, config: Config, options: SearchOptions): SearchRe
     const evidence = loadEvidence(db, row.evidence_id);
     if (evidence === undefined) continue;
     if (
+      options.disableScopeFilter !== true &&
       !passesFilters(evidence, options, {
         origin,
         includeRelated,

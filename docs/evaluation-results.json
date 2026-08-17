@@ -1,0 +1,1074 @@
+{
+  "generatedAt": "2026-08-17T13:56:41.061Z",
+  "environment": {
+    "platform": "darwin 25.5.0",
+    "cpu": "Apple M2 Pro",
+    "cores": 10,
+    "memoryGB": 16,
+    "node": "v24.3.0",
+    "dbSizeKB": 316
+  },
+  "corpus": {
+    "repositories": 3,
+    "sessions": 12,
+    "evidenceItems": 28,
+    "queries": 15,
+    "staleTargets": 3,
+    "expectedStaleItems": 8,
+    "conflictPairs": 2
+  },
+  "freshness": {
+    "expected": 8,
+    "detected": 8,
+    "misclassified": []
+  },
+  "configurations": [
+    {
+      "id": "fts-only",
+      "label": "A. plain FTS5",
+      "description": "bm25 text relevance only; no topology, no filtering, no trust signals",
+      "queries": 15,
+      "top1": 0.733,
+      "top5": 1,
+      "mrr": 0.839,
+      "repositoryAttribution": 0.933,
+      "provenanceComplete": 1,
+      "distractorsPerQuery": 0.2,
+      "medianLatencyMs": 1.86,
+      "p95LatencyMs": 3.58,
+      "medianResponseChars": 4332,
+      "outcomes": [
+        {
+          "query": "Has the upload session expiration issue already been investigated?",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e2"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.25,
+          "repositoryCorrect": false,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 3.5831669999970472,
+          "responseChars": 4509,
+          "returned": [
+            "ev_c63bec4b639c4661ab18",
+            "ev_63081f58771b42c4b926",
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_0173c47740084ba3950b"
+          ]
+        },
+        {
+          "query": "why does uploadDocument fail after the session expires",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e2"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.5,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.950541999998677,
+          "responseChars": 4557,
+          "returned": [
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_63081f58771b42c4b926",
+            "ev_c4864691b6bc43cd8732",
+            "ev_0173c47740084ba3950b"
+          ]
+        },
+        {
+          "query": "where should the upload retry live",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e3"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.3333333333333333,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 2,
+          "latencyMs": 2.2869580000005953,
+          "responseChars": 4258,
+          "returned": [
+            "ev_f50cf72a6a654df68653",
+            "ev_5185057eca034854ab36",
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_ca294e0c803849d8b7ac",
+            "ev_3b1cc8347a284c4bad36"
+          ]
+        },
+        {
+          "query": "uploadDocument",
+          "from": "storage-api-demo",
+          "expected": [
+            "e2",
+            "e3",
+            "e21"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 0.7914999999993597,
+          "responseChars": 4623,
+          "returned": [
+            "ev_ba91057fe6694b09aaf6",
+            "ev_c4864691b6bc43cd8732",
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_74e4b3bea502488ea81c",
+            "ev_63081f58771b42c4b926"
+          ]
+        },
+        {
+          "query": "how long do upload sessions last",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e7"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.509541999999783,
+          "responseChars": 4332,
+          "returned": [
+            "ev_9866f0a4ae71482c98a2",
+            "ev_0173c47740084ba3950b",
+            "ev_b158a238c51b4957b723",
+            "ev_8f1179122bef4f98b8fb",
+            "ev_28a044e6c58d43c4b592"
+          ]
+        },
+        {
+          "query": "unbounded retry storm against the service",
+          "from": "storage-api-demo",
+          "expected": [
+            "e5"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.8620000000009895,
+          "responseChars": 4293,
+          "returned": [
+            "ev_28a044e6c58d43c4b592",
+            "ev_3b1cc8347a284c4bad36",
+            "ev_0173c47740084ba3950b",
+            "ev_b158a238c51b4957b723",
+            "ev_8abe7eed17654abcb26a"
+          ]
+        },
+        {
+          "query": "what limits apply to retries in the SDK",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e6"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.9934589999975287,
+          "responseChars": 4412,
+          "returned": [
+            "ev_3b1cc8347a284c4bad36",
+            "ev_0173c47740084ba3950b",
+            "ev_0de15df3df5540b28af8",
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_63081f58771b42c4b926"
+          ]
+        },
+        {
+          "query": "users see raw reason codes like session-expired",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e9"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.3282920000019658,
+          "responseChars": 4484,
+          "returned": [
+            "ev_c7860199ce8d42b1be56",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_c4864691b6bc43cd8732",
+            "ev_3b1cc8347a284c4bad36",
+            "ev_6f3b0d992b8e4cbe9578"
+          ]
+        },
+        {
+          "query": "bundle size regression polyfill",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e10"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.1795419999980368,
+          "responseChars": 2453,
+          "returned": [
+            "ev_c85b80ba400b4fd3944e",
+            "ev_77cdc66b7ff84d8ebe02",
+            "ev_8abe7eed17654abcb26a"
+          ]
+        },
+        {
+          "query": "file upload size limit",
+          "from": "storage-api-demo",
+          "expected": [
+            "e12",
+            "e13"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.2912500000020373,
+          "responseChars": 4240,
+          "returned": [
+            "ev_8abe7eed17654abcb26a",
+            "ev_0de15df3df5540b28af8",
+            "ev_0173c47740084ba3950b",
+            "ev_c85b80ba400b4fd3944e",
+            "ev_62d1cc0d1a6f4d05ab5a"
+          ]
+        },
+        {
+          "query": "file-access permission denied spinner",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e14"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 0.6942079999971611,
+          "responseChars": 2555,
+          "returned": [
+            "ev_80662a73280f492ab25e",
+            "ev_b158a238c51b4957b723",
+            "ev_8abe7eed17654abcb26a"
+          ]
+        },
+        {
+          "query": "can two upload flows run on the same page",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e16",
+            "e17"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.6289170000018203,
+          "responseChars": 4199,
+          "returned": [
+            "ev_f50cf72a6a654df68653",
+            "ev_b158a238c51b4957b723",
+            "ev_a5f79c87248a41ff980f",
+            "ev_63081f58771b42c4b926",
+            "ev_3b1cc8347a284c4bad36"
+          ]
+        },
+        {
+          "query": "does refreshing a session count against rate limits",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e18"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.5,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.1585420000010345,
+          "responseChars": 4442,
+          "returned": [
+            "ev_0173c47740084ba3950b",
+            "ev_0de15df3df5540b28af8",
+            "ev_28a044e6c58d43c4b592",
+            "ev_0dadaf7224cc41378026",
+            "ev_ba91057fe6694b09aaf6"
+          ]
+        },
+        {
+          "query": "204 no content treated as failure",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e21",
+            "e22"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 1,
+          "latencyMs": 1.1700420000015583,
+          "responseChars": 4512,
+          "returned": [
+            "ev_c4864691b6bc43cd8732",
+            "ev_74e4b3bea502488ea81c",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_8f1179122bef4f98b8fb",
+            "ev_5185057eca034854ab36"
+          ]
+        },
+        {
+          "query": "terms text translation review",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e23",
+            "e24"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 0.8960000000006403,
+          "responseChars": 4131,
+          "returned": [
+            "ev_8f1179122bef4f98b8fb",
+            "ev_6f3b0d992b8e4cbe9578",
+            "ev_9866f0a4ae71482c98a2",
+            "ev_2d8f9208309e4ec98624",
+            "ev_62d1cc0d1a6f4d05ab5a"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fts-workspace",
+      "label": "B. + workspace",
+      "description": "adds same-repository and same-workspace boosts, and workspace scoping",
+      "queries": 15,
+      "top1": 0.733,
+      "top5": 1,
+      "mrr": 0.836,
+      "repositoryAttribution": 0.933,
+      "provenanceComplete": 1,
+      "distractorsPerQuery": 0,
+      "medianLatencyMs": 1.71,
+      "p95LatencyMs": 2.52,
+      "medianResponseChars": 4520,
+      "outcomes": [
+        {
+          "query": "Has the upload session expiration issue already been investigated?",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e2"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.5,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.8880409999983385,
+          "responseChars": 4545,
+          "returned": [
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_c63bec4b639c4661ab18",
+            "ev_63081f58771b42c4b926",
+            "ev_0173c47740084ba3950b"
+          ]
+        },
+        {
+          "query": "why does uploadDocument fail after the session expires",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e2"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.5,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.7656669999996666,
+          "responseChars": 4699,
+          "returned": [
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_c4864691b6bc43cd8732",
+            "ev_63081f58771b42c4b926",
+            "ev_74e4b3bea502488ea81c"
+          ]
+        },
+        {
+          "query": "where should the upload retry live",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e3"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.2,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.1974169999994047,
+          "responseChars": 4306,
+          "returned": [
+            "ev_f50cf72a6a654df68653",
+            "ev_c63bec4b639c4661ab18",
+            "ev_9c566097c9a34b5ebacb",
+            "ev_63081f58771b42c4b926",
+            "ev_db6e3ddc7b1147f99df2"
+          ]
+        },
+        {
+          "query": "uploadDocument",
+          "from": "storage-api-demo",
+          "expected": [
+            "e2",
+            "e3",
+            "e21"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 0.79541700000118,
+          "responseChars": 4623,
+          "returned": [
+            "ev_ba91057fe6694b09aaf6",
+            "ev_c4864691b6bc43cd8732",
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_74e4b3bea502488ea81c",
+            "ev_63081f58771b42c4b926"
+          ]
+        },
+        {
+          "query": "how long do upload sessions last",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e7"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.5155830000003334,
+          "responseChars": 4668,
+          "returned": [
+            "ev_9866f0a4ae71482c98a2",
+            "ev_28a044e6c58d43c4b592",
+            "ev_3b1cc8347a284c4bad36",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_74e4b3bea502488ea81c"
+          ]
+        },
+        {
+          "query": "unbounded retry storm against the service",
+          "from": "storage-api-demo",
+          "expected": [
+            "e5"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.7067080000015267,
+          "responseChars": 4328,
+          "returned": [
+            "ev_28a044e6c58d43c4b592",
+            "ev_0173c47740084ba3950b",
+            "ev_3b1cc8347a284c4bad36",
+            "ev_8abe7eed17654abcb26a",
+            "ev_62d1cc0d1a6f4d05ab5a"
+          ]
+        },
+        {
+          "query": "what limits apply to retries in the SDK",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e6"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.112165999998979,
+          "responseChars": 4520,
+          "returned": [
+            "ev_3b1cc8347a284c4bad36",
+            "ev_0173c47740084ba3950b",
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_c85b80ba400b4fd3944e",
+            "ev_74e4b3bea502488ea81c"
+          ]
+        },
+        {
+          "query": "users see raw reason codes like session-expired",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e9"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.0962500000023283,
+          "responseChars": 4527,
+          "returned": [
+            "ev_c7860199ce8d42b1be56",
+            "ev_6f3b0d992b8e4cbe9578",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_c63bec4b639c4661ab18",
+            "ev_c4864691b6bc43cd8732"
+          ]
+        },
+        {
+          "query": "bundle size regression polyfill",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e10"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.0022920000010345,
+          "responseChars": 2492,
+          "returned": [
+            "ev_c85b80ba400b4fd3944e",
+            "ev_77cdc66b7ff84d8ebe02",
+            "ev_8abe7eed17654abcb26a"
+          ]
+        },
+        {
+          "query": "file upload size limit",
+          "from": "storage-api-demo",
+          "expected": [
+            "e12",
+            "e13"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.2119999999995343,
+          "responseChars": 4315,
+          "returned": [
+            "ev_8abe7eed17654abcb26a",
+            "ev_0de15df3df5540b28af8",
+            "ev_0173c47740084ba3950b",
+            "ev_62d1cc0d1a6f4d05ab5a",
+            "ev_c85b80ba400b4fd3944e"
+          ]
+        },
+        {
+          "query": "file-access permission denied spinner",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e14"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 0.6361250000009022,
+          "responseChars": 2594,
+          "returned": [
+            "ev_80662a73280f492ab25e",
+            "ev_b158a238c51b4957b723",
+            "ev_8abe7eed17654abcb26a"
+          ]
+        },
+        {
+          "query": "can two upload flows run on the same page",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e16",
+            "e17"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.3564169999990554,
+          "responseChars": 4259,
+          "returned": [
+            "ev_f50cf72a6a654df68653",
+            "ev_b158a238c51b4957b723",
+            "ev_63081f58771b42c4b926",
+            "ev_80662a73280f492ab25e",
+            "ev_a5f79c87248a41ff980f"
+          ]
+        },
+        {
+          "query": "does refreshing a session count against rate limits",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e18"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.3333333333333333,
+          "repositoryCorrect": false,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.2902500000018335,
+          "responseChars": 4613,
+          "returned": [
+            "ev_28a044e6c58d43c4b592",
+            "ev_0173c47740084ba3950b",
+            "ev_0de15df3df5540b28af8",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_74e4b3bea502488ea81c"
+          ]
+        },
+        {
+          "query": "204 no content treated as failure",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e21",
+            "e22"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.1155419999995502,
+          "responseChars": 4715,
+          "returned": [
+            "ev_c4864691b6bc43cd8732",
+            "ev_74e4b3bea502488ea81c",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_3b1cc8347a284c4bad36",
+            "ev_db6e3ddc7b1147f99df2"
+          ]
+        },
+        {
+          "query": "terms text translation review",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e23",
+            "e24"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.1109169999981532,
+          "responseChars": 4188,
+          "returned": [
+            "ev_8f1179122bef4f98b8fb",
+            "ev_6f3b0d992b8e4cbe9578",
+            "ev_2d8f9208309e4ec98624",
+            "ev_9866f0a4ae71482c98a2",
+            "ev_62d1cc0d1a6f4d05ab5a"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "label": "C. + relations, files, symbols, trust",
+      "description": "the shipped configuration: relation distance, file and symbol overlap, freshness, confidence, recency, kind",
+      "queries": 15,
+      "top1": 0.733,
+      "top5": 1,
+      "mrr": 0.867,
+      "repositoryAttribution": 1,
+      "provenanceComplete": 1,
+      "distractorsPerQuery": 0,
+      "medianLatencyMs": 1.62,
+      "p95LatencyMs": 2.7,
+      "medianResponseChars": 4995,
+      "outcomes": [
+        {
+          "query": "Has the upload session expiration issue already been investigated?",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e2"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.5,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.3637089999974705,
+          "responseChars": 5382,
+          "returned": [
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_0173c47740084ba3950b",
+            "ev_c63bec4b639c4661ab18",
+            "ev_63081f58771b42c4b926"
+          ]
+        },
+        {
+          "query": "why does uploadDocument fail after the session expires",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e2"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.5,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.8473750000011933,
+          "responseChars": 5466,
+          "returned": [
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_c4864691b6bc43cd8732",
+            "ev_0173c47740084ba3950b",
+            "ev_63081f58771b42c4b926"
+          ]
+        },
+        {
+          "query": "where should the upload retry live",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e3"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.5,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.0950420000008307,
+          "responseChars": 5418,
+          "returned": [
+            "ev_f50cf72a6a654df68653",
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_c4864691b6bc43cd8732",
+            "ev_28a044e6c58d43c4b592"
+          ]
+        },
+        {
+          "query": "uploadDocument",
+          "from": "storage-api-demo",
+          "expected": [
+            "e2",
+            "e3",
+            "e21"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 0.7167920000028971,
+          "responseChars": 5664,
+          "returned": [
+            "ev_ba91057fe6694b09aaf6",
+            "ev_db6e3ddc7b1147f99df2",
+            "ev_c4864691b6bc43cd8732",
+            "ev_74e4b3bea502488ea81c",
+            "ev_63081f58771b42c4b926"
+          ]
+        },
+        {
+          "query": "how long do upload sessions last",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e7"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.5874580000017886,
+          "responseChars": 4905,
+          "returned": [
+            "ev_9866f0a4ae71482c98a2",
+            "ev_28a044e6c58d43c4b592",
+            "ev_3b1cc8347a284c4bad36",
+            "ev_8f1179122bef4f98b8fb",
+            "ev_0173c47740084ba3950b"
+          ]
+        },
+        {
+          "query": "unbounded retry storm against the service",
+          "from": "storage-api-demo",
+          "expected": [
+            "e5"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.5249170000024606,
+          "responseChars": 4908,
+          "returned": [
+            "ev_28a044e6c58d43c4b592",
+            "ev_3b1cc8347a284c4bad36",
+            "ev_0173c47740084ba3950b",
+            "ev_0de15df3df5540b28af8",
+            "ev_8abe7eed17654abcb26a"
+          ]
+        },
+        {
+          "query": "what limits apply to retries in the SDK",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e6"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.978833000001032,
+          "responseChars": 4874,
+          "returned": [
+            "ev_3b1cc8347a284c4bad36",
+            "ev_0173c47740084ba3950b",
+            "ev_0de15df3df5540b28af8",
+            "ev_63081f58771b42c4b926",
+            "ev_c85b80ba400b4fd3944e"
+          ]
+        },
+        {
+          "query": "users see raw reason codes like session-expired",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e9"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.0434169999971346,
+          "responseChars": 5182,
+          "returned": [
+            "ev_c7860199ce8d42b1be56",
+            "ev_3b1cc8347a284c4bad36",
+            "ev_ba91057fe6694b09aaf6",
+            "ev_c63bec4b639c4661ab18",
+            "ev_c4864691b6bc43cd8732"
+          ]
+        },
+        {
+          "query": "bundle size regression polyfill",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e10"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 0.6989579999972193,
+          "responseChars": 2764,
+          "returned": [
+            "ev_c85b80ba400b4fd3944e",
+            "ev_77cdc66b7ff84d8ebe02",
+            "ev_8abe7eed17654abcb26a"
+          ]
+        },
+        {
+          "query": "file upload size limit",
+          "from": "storage-api-demo",
+          "expected": [
+            "e12",
+            "e13"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.932875000002241,
+          "responseChars": 5095,
+          "returned": [
+            "ev_8abe7eed17654abcb26a",
+            "ev_62d1cc0d1a6f4d05ab5a",
+            "ev_0de15df3df5540b28af8",
+            "ev_c4864691b6bc43cd8732",
+            "ev_0173c47740084ba3950b"
+          ]
+        },
+        {
+          "query": "file-access permission denied spinner",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e14"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 0.7995829999999842,
+          "responseChars": 2878,
+          "returned": [
+            "ev_80662a73280f492ab25e",
+            "ev_b158a238c51b4957b723",
+            "ev_8abe7eed17654abcb26a"
+          ]
+        },
+        {
+          "query": "can two upload flows run on the same page",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e16",
+            "e17"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.6150000000016007,
+          "responseChars": 4789,
+          "returned": [
+            "ev_f50cf72a6a654df68653",
+            "ev_63081f58771b42c4b926",
+            "ev_80662a73280f492ab25e",
+            "ev_3b1cc8347a284c4bad36",
+            "ev_a5f79c87248a41ff980f"
+          ]
+        },
+        {
+          "query": "does refreshing a session count against rate limits",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e18"
+          ],
+          "top1": false,
+          "top5": true,
+          "reciprocalRank": 0.5,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 2.695792000002257,
+          "responseChars": 5299,
+          "returned": [
+            "ev_0173c47740084ba3950b",
+            "ev_0de15df3df5540b28af8",
+            "ev_0dadaf7224cc41378026",
+            "ev_28a044e6c58d43c4b592",
+            "ev_ba91057fe6694b09aaf6"
+          ]
+        },
+        {
+          "query": "204 no content treated as failure",
+          "from": "upload-sdk-demo",
+          "expected": [
+            "e21",
+            "e22"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 1.2314579999983835,
+          "responseChars": 4995,
+          "returned": [
+            "ev_74e4b3bea502488ea81c",
+            "ev_c4864691b6bc43cd8732",
+            "ev_8f1179122bef4f98b8fb",
+            "ev_28a044e6c58d43c4b592",
+            "ev_ba91057fe6694b09aaf6"
+          ]
+        },
+        {
+          "query": "terms text translation review",
+          "from": "docs-ui-demo",
+          "expected": [
+            "e23",
+            "e24"
+          ],
+          "top1": true,
+          "top5": true,
+          "reciprocalRank": 1,
+          "repositoryCorrect": true,
+          "provenanceComplete": true,
+          "distractorHits": 0,
+          "latencyMs": 0.9159580000014103,
+          "responseChars": 4643,
+          "returned": [
+            "ev_8f1179122bef4f98b8fb",
+            "ev_6f3b0d992b8e4cbe9578",
+            "ev_9866f0a4ae71482c98a2",
+            "ev_2d8f9208309e4ec98624",
+            "ev_62d1cc0d1a6f4d05ab5a"
+          ]
+        }
+      ]
+    }
+  ]
+}

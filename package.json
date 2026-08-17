@@ -21,7 +21,8 @@
     "format:check": "prettier --check .",
     "demo:setup": "tsx scripts/create-demo-workspace.ts",
     "demo": "tsx scripts/run-demo.ts",
-    "demo:seed": "tsx scripts/seed-demo-session.ts"
+    "demo:seed": "tsx scripts/seed-demo-session.ts",
+    "eval": "tsx scripts/evaluate.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.0.0",

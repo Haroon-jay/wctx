@@ -1,0 +1,696 @@
+{
+  "$comment": "Synthetic evaluation corpus. Every session, finding, and query below is invented for this project; nothing in it is derived from real code or real transcripts. Keys (s1, e1, \u2026) are stable identifiers used to score retrieval. See docs/evaluation.md for methodology.",
+  "sessions": [
+    {
+      "key": "s1",
+      "repository": "docs-ui-demo",
+      "title": "Document upload fails with session expired",
+      "summary": "Traced a document upload failure from the UI capture hook into the SDK upload path. The SDK treats a 419 as terminal.",
+      "daysAgo": 12,
+      "evidence": [
+        {
+          "key": "e1",
+          "kind": "finding",
+          "repository": "docs-ui-demo",
+          "confidence": 0.95,
+          "title": "Docs UI delegates document upload to the Upload SDK",
+          "body": "useUpload does not upload the file itself. It calls sdk.uploadDocument(blob) and surfaces whatever the SDK returns, so the UI cannot distinguish a recoverable upload failure from a genuinely expired upload session.",
+          "files": [
+            {
+              "path": "src/hooks/useUpload.ts",
+              "symbol": "useUpload",
+              "relation": "read"
+            }
+          ]
+        },
+        {
+          "key": "e2",
+          "kind": "finding",
+          "repository": "upload-sdk-demo",
+          "confidence": 0.87,
+          "title": "Upload SDK uploadDocument does not retry after session expiration",
+          "body": "uploadDocument treats an HTTP 419 session-expired response as a terminal failure and returns { ok: false, reason: 'session-expired' } immediately, with no retry and no attempt to refresh the upload session. Consumers see a hard failure on a recoverable condition.",
+          "files": [
+            {
+              "path": "src/upload/uploadDocument.ts",
+              "symbol": "uploadDocument",
+              "lineStart": 14,
+              "relation": "read"
+            }
+          ]
+        },
+        {
+          "key": "e3",
+          "kind": "decision",
+          "repository": "upload-sdk-demo",
+          "confidence": 0.8,
+          "title": "Implement the upload retry in the Upload SDK, not in the Docs UI",
+          "body": "Every consumer of uploadDocument needs the same recovery behaviour, and the UI cannot tell a recoverable upload failure from an expired upload session. Fixing it in the SDK fixes it once for all consumers.",
+          "files": [
+            {
+              "path": "src/upload/uploadDocument.ts",
+              "symbol": "uploadDocument",
+              "relation": "mentioned"
+            }
+          ]
+        },
+        {
+          "key": "e4",
+          "kind": "unresolved_question",
+          "repository": "storage-api-demo",
+          "confidence": 0.5,
+          "title": "Should a retry reuse the existing upload session or create a new one?",
+          "body": "After a 419 it is unclear whether the upload session id is still valid. Reusing it may fail again; creating a new one may orphan the original upload and double-count an attempt against rate limits.",
+          "files": [
+            {
+              "path": "src/routes/session.ts",
+              "symbol": "createSession",
+              "relation": "mentioned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s2",
+      "repository": "upload-sdk-demo",
+      "title": "Upload transport retries are unbounded on network errors",
+      "summary": "Found that transport-level retries have no ceiling, so a flapping connection produces an unbounded request storm.",
+      "daysAgo": 30,
+      "evidence": [
+        {
+          "key": "e5",
+          "kind": "finding",
+          "repository": "upload-sdk-demo",
+          "confidence": 0.9,
+          "title": "post() retries network failures without a ceiling",
+          "body": "The transport helper retries on any network error with a fixed 200ms delay and no maximum attempt count, so a flapping connection produces an unbounded request storm against the storage service.",
+          "files": [
+            {
+              "path": "src/transport.ts",
+              "symbol": "post",
+              "relation": "read"
+            }
+          ]
+        },
+        {
+          "key": "e6",
+          "kind": "constraint",
+          "repository": "upload-sdk-demo",
+          "confidence": 0.85,
+          "title": "Transport retries must be bounded and jittered",
+          "body": "Any retry added to the SDK must cap total attempts and apply jitter. The storage service rate-limits per session, so a synchronised retry storm from many clients causes 429s that look like verification failures.",
+          "files": [
+            {
+              "path": "src/transport.ts",
+              "symbol": "post",
+              "relation": "mentioned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s3",
+      "repository": "storage-api-demo",
+      "title": "Session TTL is shorter than the UI upload flow",
+      "summary": "The 15-minute session TTL is shorter than a slow upload flow, which is the root cause of most 419s.",
+      "daysAgo": 20,
+      "evidence": [
+        {
+          "key": "e7",
+          "kind": "finding",
+          "repository": "storage-api-demo",
+          "confidence": 0.92,
+          "title": "Upload sessions expire after 15 minutes of wall-clock time",
+          "body": "SESSION_TTL_SECONDS is 900 and is measured from session creation, not from last activity. A user who reads the terms text carefully and retries an upload twice can exceed it, which is why 419s cluster on slow devices.",
+          "files": [
+            {
+              "path": "src/routes/session.ts",
+              "symbol": "SESSION_TTL_SECONDS",
+              "relation": "read"
+            },
+            {
+              "path": "src/routes/session.ts",
+              "symbol": "assertSessionValid",
+              "relation": "read"
+            }
+          ]
+        },
+        {
+          "key": "e8",
+          "kind": "architecture",
+          "repository": "storage-api-demo",
+          "confidence": 0.75,
+          "title": "Session validity is checked per request, not held open",
+          "body": "There is no server-side session heartbeat. Each request calls assertSessionValid independently, so extending a session requires an explicit refresh call rather than activity.",
+          "files": [
+            {
+              "path": "src/routes/session.ts",
+              "symbol": "assertSessionValid",
+              "relation": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s4",
+      "repository": "docs-ui-demo",
+      "title": "Capture error message leaks internal reason codes",
+      "summary": "The error component renders the raw SDK reason string to the user.",
+      "daysAgo": 8,
+      "evidence": [
+        {
+          "key": "e9",
+          "kind": "finding",
+          "repository": "docs-ui-demo",
+          "confidence": 0.88,
+          "title": "UploadError renders raw SDK reason codes to end users",
+          "body": "UploadError interpolates result.reason directly into user-visible copy, so people see 'session-expired' rather than an explanation of what to do next. Reason codes are an internal contract and should be mapped to human copy.",
+          "files": [
+            {
+              "path": "src/components/UploadError.tsx",
+              "symbol": "UploadError",
+              "relation": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s5",
+      "repository": "upload-sdk-demo",
+      "title": "SDK bundle size regression from the transport rewrite",
+      "summary": "The transport rewrite pulled in a polyfill that doubled the bundle.",
+      "daysAgo": 45,
+      "evidence": [
+        {
+          "key": "e10",
+          "kind": "known_issue",
+          "repository": "upload-sdk-demo",
+          "confidence": 0.7,
+          "title": "Transport polyfill doubles the published bundle size",
+          "body": "The fetch polyfill imported by the transport layer is bundled unconditionally, taking the published SDK from 18kB to 37kB gzipped. Modern targets do not need it.",
+          "files": [
+            {
+              "path": "src/transport.ts",
+              "relation": "read"
+            }
+          ]
+        },
+        {
+          "key": "e11",
+          "kind": "decision",
+          "repository": "upload-sdk-demo",
+          "confidence": 0.65,
+          "title": "Keep the fetch polyfill until the browser support matrix is agreed",
+          "body": "Dropping the polyfill is a breaking change for older embedded webviews. Deferred until the support matrix is confirmed with the integrations team.",
+          "files": [
+            {
+              "path": "src/transport.ts",
+              "relation": "mentioned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s6",
+      "repository": "storage-api-demo",
+      "title": "Image review endpoint accepts unbounded payloads",
+      "summary": "postDocument has no size limit, so a large upload can exhaust memory.",
+      "daysAgo": 18,
+      "evidence": [
+        {
+          "key": "e12",
+          "kind": "finding",
+          "repository": "storage-api-demo",
+          "confidence": 0.83,
+          "title": "postDocument accepts unbounded request bodies",
+          "body": "The image endpoint reads the whole body into memory with no size ceiling, so a multi-megabyte capture from a high-resolution scanner can exhaust the request worker.",
+          "files": [
+            {
+              "path": "src/routes/document.ts",
+              "symbol": "postDocument",
+              "relation": "read"
+            }
+          ]
+        },
+        {
+          "key": "e13",
+          "kind": "constraint",
+          "repository": "storage-api-demo",
+          "confidence": 0.9,
+          "title": "Uploaded files must be capped at 8MB",
+          "body": "Product and legal both signed off on an 8MB ceiling for uploaded files. Anything larger is rejected with 413 rather than downscaled server-side.",
+          "files": [
+            {
+              "path": "src/routes/document.ts",
+              "symbol": "postDocument",
+              "relation": "mentioned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s7",
+      "repository": "docs-ui-demo",
+      "title": "File-access permission denial leaves the flow stuck",
+      "summary": "Denying file-access permission leaves the upload step spinning with no recovery.",
+      "daysAgo": 26,
+      "evidence": [
+        {
+          "key": "e14",
+          "kind": "finding",
+          "repository": "docs-ui-demo",
+          "confidence": 0.86,
+          "title": "A denied file-access permission leaves the upload step spinning forever",
+          "body": "useUpload awaits a file handle that never resolves when permission is denied, and there is no timeout or rejection path, so the UI shows a spinner indefinitely instead of offering a way forward.",
+          "files": [
+            {
+              "path": "src/hooks/useUpload.ts",
+              "symbol": "useUpload",
+              "relation": "read"
+            }
+          ]
+        },
+        {
+          "key": "e15",
+          "kind": "unresolved_question",
+          "repository": "docs-ui-demo",
+          "confidence": 0.4,
+          "title": "Can a verification continue on a second device after a permission denial?",
+          "body": "Handing off to another device would need the upload session to survive a device change, and it is not clear whether the service allows that.",
+          "files": []
+        }
+      ]
+    },
+    {
+      "key": "s8",
+      "repository": "upload-sdk-demo",
+      "title": "Session id is cached in module scope",
+      "summary": "The SDK caches the session id in a module-level variable, which breaks multi-tenant embedding.",
+      "daysAgo": 60,
+      "evidence": [
+        {
+          "key": "e16",
+          "kind": "finding",
+          "repository": "upload-sdk-demo",
+          "confidence": 0.78,
+          "title": "The SDK caches the session id in module scope",
+          "body": "The current session id lives in a module-level variable, so two upload flows on the same page share it. The second flow silently overwrites the first, which surfaces later as a mismatched-session rejection.",
+          "files": [
+            {
+              "path": "src/index.ts",
+              "relation": "read"
+            }
+          ]
+        },
+        {
+          "key": "e17",
+          "kind": "architecture",
+          "repository": "upload-sdk-demo",
+          "confidence": 0.72,
+          "title": "The SDK is a singleton by construction",
+          "body": "Every exported helper reads shared module state rather than taking a client instance. Supporting concurrent flows means introducing an explicit client object, which is a breaking API change.",
+          "files": [
+            {
+              "path": "src/index.ts",
+              "relation": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s9",
+      "repository": "storage-api-demo",
+      "title": "Rate limiting counts refreshes as attempts",
+      "summary": "Session refresh calls decrement the same attempt budget as image submissions.",
+      "daysAgo": 5,
+      "evidence": [
+        {
+          "key": "e18",
+          "kind": "finding",
+          "repository": "storage-api-demo",
+          "confidence": 0.81,
+          "title": "Session refresh consumes the upload attempt budget",
+          "body": "A refresh call decrements the same per-user attempt counter as an image submission, so a client that refreshes an expired session automatically will exhaust the budget and start receiving 429s after a handful of retries.",
+          "files": [
+            {
+              "path": "src/routes/session.ts",
+              "relation": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s10",
+      "repository": "docs-ui-demo",
+      "title": "Retry button reuses the stale blob",
+      "summary": "The retry path resubmits the previous image instead of recapturing.",
+      "daysAgo": 3,
+      "evidence": [
+        {
+          "key": "e19",
+          "kind": "finding",
+          "repository": "docs-ui-demo",
+          "confidence": 0.84,
+          "title": "The retry button resubmits the previously captured blob",
+          "body": "The retry handler calls submit(blob) with the blob already in state rather than recapturing, so a user who retries after a quality rejection sends the identical image and gets the identical rejection.",
+          "files": [
+            {
+              "path": "src/hooks/useUpload.ts",
+              "symbol": "useUpload",
+              "relation": "read"
+            }
+          ]
+        },
+        {
+          "key": "e20",
+          "kind": "change",
+          "repository": "docs-ui-demo",
+          "confidence": 0.6,
+          "title": "Capture state is now cleared before a retry",
+          "body": "The captured blob is cleared when the retry button is pressed, forcing a fresh capture. This does not address the SDK-level session expiry, which is a separate problem.",
+          "files": [
+            {
+              "path": "src/hooks/useUpload.ts",
+              "relation": "modified"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s11",
+      "repository": "upload-sdk-demo",
+      "title": "Upload succeeds but the UI reports failure",
+      "summary": "A response with a 2xx status and an empty body is treated as a failure by the SDK.",
+      "daysAgo": 15,
+      "evidence": [
+        {
+          "key": "e21",
+          "kind": "finding",
+          "repository": "upload-sdk-demo",
+          "confidence": 0.76,
+          "title": "An empty 204 response is reported as a rejection",
+          "body": "uploadDocument checks for a JSON body before checking the status code, so a 204 No Content acceptance is misread as a rejection. The image is accepted server-side while the user is told it failed.",
+          "files": [
+            {
+              "path": "src/upload/uploadDocument.ts",
+              "symbol": "uploadDocument",
+              "relation": "read"
+            }
+          ]
+        },
+        {
+          "key": "e22",
+          "kind": "known_issue",
+          "repository": "upload-sdk-demo",
+          "confidence": 0.7,
+          "title": "Success and failure paths disagree about what an empty body means",
+          "body": "The transport treats an empty body as success and the session layer treats it as failure. Until one of them changes, any endpoint that returns 204 is unreliable through this SDK.",
+          "files": [
+            {
+              "path": "src/transport.ts",
+              "relation": "read"
+            },
+            {
+              "path": "src/upload/uploadDocument.ts",
+              "relation": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "s12",
+      "repository": "docs-ui-demo",
+      "title": "Terms copy is not localised",
+      "summary": "Terms text is hard-coded in English in the upload step.",
+      "daysAgo": 70,
+      "evidence": [
+        {
+          "key": "e23",
+          "kind": "finding",
+          "repository": "docs-ui-demo",
+          "confidence": 0.8,
+          "title": "Terms copy is hard-coded in English",
+          "body": "The terms paragraph shown before capture is a literal string in the component rather than a translation key, so non-English locales see English terms text.",
+          "files": [
+            {
+              "path": "src/components/UploadError.tsx",
+              "relation": "read"
+            }
+          ]
+        },
+        {
+          "key": "e24",
+          "kind": "constraint",
+          "repository": "docs-ui-demo",
+          "confidence": 0.95,
+          "title": "Terms text changes require document review",
+          "body": "Any change to terms wording, including translation, must be reviewed before release. Treat terms strings as a controlled surface rather than ordinary copy.",
+          "files": []
+        },
+        {
+          "key": "e25",
+          "kind": "unresolved_question",
+          "repository": "docs-ui-demo",
+          "confidence": 0.45,
+          "title": "Which locales must ship before the next release?",
+          "body": "The locale list has not been confirmed, and the translation vendor lead time is three weeks.",
+          "files": []
+        }
+      ]
+    }
+  ],
+  "$comment_stale": "Files edited after capture, so these items must be detected as stale or possibly stale.",
+  "staleTargets": [
+    {
+      "repository": "upload-sdk-demo",
+      "path": "src/upload/uploadDocument.ts",
+      "expectStale": [
+        "e2",
+        "e3",
+        "e21",
+        "e22"
+      ]
+    },
+    {
+      "repository": "storage-api-demo",
+      "path": "src/routes/document.ts",
+      "expectStale": [
+        "e12",
+        "e13"
+      ]
+    },
+    {
+      "repository": "docs-ui-demo",
+      "path": "src/components/UploadError.tsx",
+      "expectStale": [
+        "e9",
+        "e23"
+      ]
+    }
+  ],
+  "$comment_conflicts": "Pairs that make opposing claims. Recorded as contradicts relations; the corpus keeps both active because automatic conflict resolution is out of scope.",
+  "conflicts": [
+    [
+      "e11",
+      "e10"
+    ],
+    [
+      "e6",
+      "e5"
+    ]
+  ],
+  "$comment_queries": "Each query names the repository it is asked from and the evidence a correct system should return. Written before the weights were tuned.",
+  "queries": [
+    {
+      "query": "Has the upload session expiration issue already been investigated?",
+      "from": "upload-sdk-demo",
+      "expected": [
+        "e2"
+      ],
+      "note": "The demo query: natural language, asked from the repository the finding is about."
+    },
+    {
+      "query": "why does uploadDocument fail after the session expires",
+      "from": "upload-sdk-demo",
+      "expected": [
+        "e2"
+      ],
+      "note": "Symbol plus behaviour."
+    },
+    {
+      "query": "where should the upload retry live",
+      "from": "docs-ui-demo",
+      "expected": [
+        "e3"
+      ],
+      "note": "Decision retrieval from the consumer repository."
+    },
+    {
+      "query": "uploadDocument",
+      "from": "storage-api-demo",
+      "expected": [
+        "e2",
+        "e3",
+        "e21"
+      ],
+      "note": "Bare symbol from two hops away."
+    },
+    {
+      "query": "how long do upload sessions last",
+      "from": "upload-sdk-demo",
+      "expected": [
+        "e7"
+      ],
+      "note": "Cross-repository: the SDK asking about the service it calls."
+    },
+    {
+      "query": "unbounded retry storm against the service",
+      "from": "storage-api-demo",
+      "expected": [
+        "e5"
+      ],
+      "note": "The service asking about its caller."
+    },
+    {
+      "query": "what limits apply to retries in the SDK",
+      "from": "upload-sdk-demo",
+      "expected": [
+        "e6"
+      ],
+      "note": "Constraint retrieval."
+    },
+    {
+      "query": "users see raw reason codes like session-expired",
+      "from": "docs-ui-demo",
+      "expected": [
+        "e9"
+      ],
+      "note": "Hyphenated token that is FTS5 syntax if unescaped."
+    },
+    {
+      "query": "bundle size regression polyfill",
+      "from": "upload-sdk-demo",
+      "expected": [
+        "e10"
+      ],
+      "note": "Known issue, no symbol overlap."
+    },
+    {
+      "query": "file upload size limit",
+      "from": "storage-api-demo",
+      "expected": [
+        "e12",
+        "e13"
+      ],
+      "note": "Two items, one finding and one constraint."
+    },
+    {
+      "query": "file-access permission denied spinner",
+      "from": "docs-ui-demo",
+      "expected": [
+        "e14"
+      ],
+      "note": "Same repository, distinctive wording."
+    },
+    {
+      "query": "can two upload flows run on the same page",
+      "from": "docs-ui-demo",
+      "expected": [
+        "e16",
+        "e17"
+      ],
+      "note": "Cross-repository question phrased from the UI's point of view."
+    },
+    {
+      "query": "does refreshing a session count against rate limits",
+      "from": "upload-sdk-demo",
+      "expected": [
+        "e18"
+      ],
+      "note": "Directly relevant to the open question in e4."
+    },
+    {
+      "query": "204 no content treated as failure",
+      "from": "upload-sdk-demo",
+      "expected": [
+        "e21",
+        "e22"
+      ],
+      "note": "Numeric token."
+    },
+    {
+      "query": "terms text translation review",
+      "from": "docs-ui-demo",
+      "expected": [
+        "e23",
+        "e24"
+      ],
+      "note": "Constraint plus finding, no symbols involved."
+    }
+  ],
+  "$comment_distractors": "A repository in a different workspace with no relation to the others, carrying evidence whose wording deliberately overlaps the queries. A correct system must never return these for a query asked from the docs-platform repositories; plain FTS with no scoping will.",
+  "distractors": {
+    "workspace": "analytics-platform",
+    "repository": "analytics-ingest-demo",
+    "sessions": [
+      {
+        "key": "d1",
+        "title": "Event upload retries hammer the ingest endpoint",
+        "summary": "Investigated retry behaviour in the analytics event uploader.",
+        "daysAgo": 4,
+        "evidence": [
+          {
+            "key": "d-e1",
+            "kind": "finding",
+            "confidence": 0.9,
+            "title": "Event upload does not retry after the ingest session expires",
+            "body": "uploadEventBatch treats an expired ingest session as terminal and drops the batch without retrying, so events are silently lost when a session expires mid-flush.",
+            "files": [
+              {
+                "path": "src/ingest/uploadEventBatch.ts",
+                "symbol": "uploadEventBatch",
+                "relation": "read"
+              }
+            ]
+          },
+          {
+            "key": "d-e2",
+            "kind": "constraint",
+            "confidence": 0.85,
+            "title": "Ingest payloads must be capped at 8MB",
+            "body": "The ingest endpoint rejects any batch larger than 8MB. Batches must be split client-side rather than compressed.",
+            "files": [
+              {
+                "path": "src/ingest/uploadEventBatch.ts",
+                "relation": "mentioned"
+              }
+            ]
+          },
+          {
+            "key": "d-e3",
+            "kind": "decision",
+            "confidence": 0.8,
+            "title": "Implement the retry in the ingest client, not in each producer",
+            "body": "Every producer needs the same recovery behaviour, so the retry belongs in the shared ingest client.",
+            "files": [
+              {
+                "path": "src/ingest/uploadEventBatch.ts",
+                "relation": "mentioned"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
