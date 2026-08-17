@@ -73,14 +73,10 @@ export function registerRuntimeCommands(program: Command, exec: Exec): void {
           println();
           heading('Client configuration');
           println(`  ${bold('Claude Code')}`);
-          println(`    ${cyan('claude mcp add workspace-evidence -- wctx mcp')}`);
+          println(`    ${cyan('claude mcp add wctx -- wctx mcp')}`);
           println();
           println(`  ${bold('Codex / generic MCP client')} (JSON config)`);
-          println(
-            dim(
-              '    { "mcpServers": { "workspace-evidence": { "command": "wctx", "args": ["mcp"] } } }',
-            ),
-          );
+          println(dim('    { "mcpServers": { "wctx": { "command": "wctx", "args": ["mcp"] } } }'));
           println();
           println(`  ${bold('Xirp')}`);
           println(

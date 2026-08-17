@@ -11,7 +11,7 @@ Repository boundary          Workspace boundary
 what can this agent edit?    what related evidence can it retrieve?
 ```
 
-Workspace Evidence keeps the first and adds the second. It never widens an agent's write scope.
+wctx keeps the first and adds the second. It never widens an agent's write scope.
 
 ## Data flow
 
@@ -32,7 +32,7 @@ Workspace Evidence keeps the first and adds the second. It never widens an agent
           ▼                              ▼
    Raw transcript copy          Deterministic extraction    src/sessions/normalize.ts
    (+ redacted copy)            files, tools, commands,
-   ~/.workspace-evidence/       errors, timestamps
+   ~/.wctx/       errors, timestamps
                                          │
                                          ▼
                               Structured evidence          src/evidence/
@@ -176,8 +176,8 @@ transport and no client. `server.ts` maps them onto the SDK and owns nothing els
 ## Storage
 
 ```text
-~/.workspace-evidence/          # or $WORKSPACE_EVIDENCE_HOME, or --data-dir
-├── workspace-evidence.db       # SQLite: catalog, sessions, evidence, FTS5 indexes
+~/.wctx/          # or $WCTX_HOME, or --data-dir
+├── wctx.db       # SQLite: catalog, sessions, evidence, FTS5 indexes
 ├── transcripts/                # raw imported transcripts
 ├── redacted/                   # redacted copies — the only ones ever served
 ├── imports/

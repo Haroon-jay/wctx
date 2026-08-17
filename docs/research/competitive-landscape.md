@@ -109,7 +109,7 @@ large MCP tool surface.
 
 ## Positioning sentence
 
-> Existing tools remember *what you told them* or *what your code looks like*. Workspace Evidence
+> Existing tools remember *what you told them* or *what your code looks like*. wctx
 > remembers *what a finished session in a related repository figured out* — with the session,
 > commit, files, and symbols attached, and a staleness check on top.
 

@@ -1,4 +1,4 @@
-# Workspace Evidence — project summary
+# wctx — project summary
 
 ## Problem
 

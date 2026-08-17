@@ -8,7 +8,7 @@ import {
 } from '../catalog/repositories.js';
 import { canonicalizePath, headCommit } from '../git/repository.js';
 import { removeEvidenceFromIndex, reindexEvidence } from '../retrieval/index-writer.js';
-import { notFound } from '../shared/errors.js';
+import { invalid, notFound } from '../shared/errors.js';
 import { newId } from '../shared/ids.js';
 import { nowIso } from '../shared/time.js';
 import { requireSession, sessionRepositoryCommit, updateSession } from '../sessions/store.js';
@@ -467,6 +467,14 @@ export function finalizeSession(
   options: { extractor?: string } = {},
 ): FinalizeResult {
   const parsed = FinalizeSessionInput.parse(input);
+  // sessionId is optional on the schema so callers can omit it and let `captureSession` resolve the
+  // ambient session; by the time it reaches here it must be concrete.
+  if (parsed.sessionId === undefined) {
+    throw invalid(
+      'finalizeSession requires a sessionId',
+      'Use captureSession to resolve or import a session first.',
+    );
+  }
   const session = requireSession(db, parsed.sessionId);
 
   const queued: EvidenceInput[] = [

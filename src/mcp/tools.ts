@@ -8,12 +8,8 @@ import {
   requireRepository,
 } from '../catalog/repositories.js';
 import { listWorkspaces, requireWorkspace, workspaceStats } from '../catalog/workspaces.js';
-import {
-  finalizeSession,
-  requireEvidence,
-  listRelatedEvidence,
-  listEvidence,
-} from '../evidence/store.js';
+import { requireEvidence, listRelatedEvidence, listEvidence } from '../evidence/store.js';
+import { captureSession } from '../sessions/capture.js';
 import { EVIDENCE_KINDS, FinalizeSessionInput, type EvidenceKind } from '../evidence/schema.js';
 import { verifyEvidenceFreshness } from '../evidence/freshness.js';
 import {
@@ -621,11 +617,31 @@ const finalizeSessionTool: ToolDefinition<typeof FinalizeSessionInput> = {
     'Provide a summary plus findings, decisions, and unresolved questions. Attach the repository ' +
     'each item is *about* (often not the one you are working in) and the files and symbols it ' +
     'concerns — that provenance is what makes the evidence verifiable and retrievable later. ' +
-    'Prefer specific, falsifiable statements over general advice.',
+    'Prefer specific, falsifiable statements over general advice. ' +
+    'For sessionId you may pass your own harness or orchestrator session id: it is imported ' +
+    'automatically if it has not been stored yet. Omit it entirely to capture the current session.',
   inputSchema: FinalizeSessionInput,
   readOnly: false,
   handler: (context, input) => {
-    const result = finalizeSession(context.db, input, { extractor: 'mcp:finalize_session' });
+    // The session id an agent knows is its *own* — a Xirp or harness id, not our internal one, and
+    // usually not imported yet. Importing on demand is what makes this tool callable at the moment
+    // the knowledge exists, instead of requiring a separate CLI step first.
+    const result = captureSession(context.db, {
+      paths: context.paths,
+      config: context.config,
+      extractor: 'mcp:finalize_session',
+      evidence: {
+        summary: input.summary,
+        findings: input.findings,
+        decisions: input.decisions,
+        unresolvedQuestions: input.unresolvedQuestions,
+        constraints: input.constraints,
+        markProcessed: input.markProcessed,
+      },
+      ...(input.sessionId === undefined || input.sessionId === ''
+        ? {}
+        : { reference: input.sessionId }),
+    });
     const lines = [
       `Recorded ${result.created.length} evidence item(s) for session ${result.sessionId}.`,
       '',

@@ -1,15 +1,20 @@
-# Workspace Evidence
+# wctx
 
-**Cross-repository session context for coding agents.**
+**Workspace context for coding agents.**
 
 Your system spans multiple repos. Your agent's context should too.
+
+```bash
+wctx capture --summary "what this session figured out"   # at the end of a session
+wctx search  "has anyone looked at this?"                # from any other repo, later
+```
 
 ```text
 Session in Repo A
         ↓
 discovers behavior in Repo B
         ↓
-Workspace Evidence
+wctx
         ↓
 fresh session in Repo B retrieves it
 ```
@@ -18,7 +23,7 @@ A coding-agent session is scoped to a repository, because that is where files ge
 under investigation is not. So a session in your UI repo works out that the bug is actually in your
 SDK — and when you open a fresh session in the SDK a week later, that knowledge is gone.
 
-Workspace Evidence turns *completed* agent sessions into structured, evidence-backed engineering
+wctx turns *completed* agent sessions into structured, evidence-backed engineering
 context, and serves it to future sessions over MCP. Local-first: no cloud account, no embeddings, no
 transcript upload.
 
@@ -72,20 +77,20 @@ pnpm install
 pnpm build
 npm link        # optional: puts `wctx` on your PATH
 
-wctx init       # creates ~/.workspace-evidence
+wctx init       # creates ~/.wctx
 wctx doctor     # checks database, git, adapters, and prints MCP setup hints
 ```
 
 ## MCP setup
 
 ```bash
-claude mcp add workspace-evidence -- wctx mcp
+claude mcp add wctx -- wctx mcp
 ```
 
 Or, for Codex and other MCP clients:
 
 ```json
-{ "mcpServers": { "workspace-evidence": { "command": "wctx", "args": ["mcp"] } } }
+{ "mcpServers": { "wctx": { "command": "wctx", "args": ["mcp"] } } }
 ```
 
 Seven tools, ordered for progressive disclosure so they stay affordable in a context window:
@@ -101,6 +106,25 @@ Seven tools, ordered for progressive disclosure so they stay affordable in a con
 | `finalize_session` | The single write tool: record what this session learned |
 
 `wctx mcp-info` prints the surface and client configuration snippets.
+
+## Recording what a session learned
+
+One command, at the end of a session. It imports the session if needed and records the evidence in a
+single step, defaulting to the session you are running in:
+
+```bash
+wctx capture --summary "Traced the upload failure into the SDK" \
+  --finding "SDK swallows the 419 :: uploadDocument returns it as terminal, no retry" \
+  --repo my-sdk \
+  --file "src/upload/upload.ts#uploadDocument"
+```
+
+Or just ask your agent to do it — *"record what we learned"* — and it calls `finalize_session` with
+its own session id. It never needs to know an internal id, and calling it repeatedly in one session
+accumulates evidence rather than duplicating the session.
+
+Adding that instruction to your `CLAUDE.md` or `AGENTS.md` is what turns this from a tool you
+remember to use into one that just accretes.
 
 ## Core concepts
 
@@ -187,7 +211,7 @@ Details: [`docs/security.md`](docs/security.md).
 Capability claims are from each project's own README, checked 2026-08-13. Nothing here asserts that
 another project *cannot* do something.
 
-| Project | Primary strength | What Workspace Evidence does differently |
+| Project | Primary strength | What wctx does differently |
 |---|---|---|
 | [agentmemory](https://github.com/rohitg00/agentmemory) | Broad automatic capture: 12 lifecycle hooks, 54 MCP tools, embeddings, session replay | Optimised for one question — what did a prior session in a *related repository* learn — with 7 tools and workspace topology as the routing key |
 | [engram](https://github.com/Gentleman-Programming/engram) | Lightweight agent-agnostic local memory: Go binary, SQLite + FTS5, MCP/HTTP/CLI/TUI | Post-session evidence with commit, file, and symbol provenance, plus a staleness verdict |
@@ -239,7 +263,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). `pnpm typecheck && pnpm lint && pnpm t
 
 ## Attribution and non-affiliation
 
-Workspace Evidence is an independent open-source experiment inspired by public ideas from Xirp,
+wctx is an independent open-source experiment inspired by public ideas from Xirp,
 Spotify Portal, Backstage, and MCP.
 
 It is not affiliated with or endorsed by Spotify.

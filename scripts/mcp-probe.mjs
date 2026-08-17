@@ -6,7 +6,7 @@
  * the guarantee that nothing but protocol traffic reaches stdout.
  *
  * Usage:
- *   WORKSPACE_EVIDENCE_HOME=/tmp/wctx-demo node scripts/mcp-probe.mjs [repositoryPath]
+ *   WCTX_HOME=/tmp/wctx-demo node scripts/mcp-probe.mjs [repositoryPath]
  *
  * For a full interactive client, use the official inspector instead:
  *   npx @modelcontextprotocol/inspector wctx mcp

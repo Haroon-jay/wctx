@@ -7,7 +7,7 @@
  * own directory so a second run produces exactly the first run's state.
  *
  * Everything lands under /tmp/workspace-evidence-demo (override with WCTX_DEMO_ROOT), including a
- * private data directory, so the developer's real ~/.workspace-evidence is never touched.
+ * private data directory, so the developer's real ~/.wctx is never touched.
  */
 import { addRelation } from '../src/catalog/relations.js';
 import { addRepository } from '../src/catalog/repositories.js';

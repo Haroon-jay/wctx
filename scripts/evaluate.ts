@@ -116,7 +116,8 @@ const CONFIGURATIONS: Configuration[] = [
   {
     id: 'full',
     label: 'C. + relations, files, symbols, trust',
-    description: 'the shipped configuration: relation distance, file and symbol overlap, freshness, confidence, recency, kind',
+    description:
+      'the shipped configuration: relation distance, file and symbol overlap, freshness, confidence, recency, kind',
     weights: {},
     scope: true,
   },
@@ -249,13 +250,28 @@ function buildCorpus(
         summary: session.summary,
         findings: session.evidence
           .filter((item) => item.kind === 'finding')
-          .map((item) => ({ title: item.title, body: item.body, confidence: item.confidence, files: item.files })),
+          .map((item) => ({
+            title: item.title,
+            body: item.body,
+            confidence: item.confidence,
+            files: item.files,
+          })),
         decisions: session.evidence
           .filter((item) => item.kind === 'decision')
-          .map((item) => ({ title: item.title, body: item.body, confidence: item.confidence, files: item.files })),
+          .map((item) => ({
+            title: item.title,
+            body: item.body,
+            confidence: item.confidence,
+            files: item.files,
+          })),
         constraints: session.evidence
           .filter((item) => item.kind === 'constraint')
-          .map((item) => ({ title: item.title, body: item.body, confidence: item.confidence, files: item.files })),
+          .map((item) => ({
+            title: item.title,
+            body: item.body,
+            confidence: item.confidence,
+            files: item.files,
+          })),
       },
       { extractor: 'evaluation-distractor' },
     );
@@ -305,7 +321,12 @@ function buildCorpus(
       {
         sessionId: imported.session.id,
         summary: session.summary,
-        findings: [...byKind('finding'), ...byKind('known_issue'), ...byKind('change'), ...byKind('architecture')],
+        findings: [
+          ...byKind('finding'),
+          ...byKind('known_issue'),
+          ...byKind('change'),
+          ...byKind('architecture'),
+        ],
         decisions: byKind('decision'),
         unresolvedQuestions: byKind('unresolved_question'),
         constraints: byKind('constraint'),
@@ -332,7 +353,11 @@ function applyStaleness(
   for (const target of corpus.staleTargets) {
     const repositoryPath = join(EVAL_ROOT, target.repository);
     const filePath = join(repositoryPath, target.path);
-    writeFileSync(filePath, `// rewritten after the sessions were captured\nexport const rewritten = true;\n`, 'utf8');
+    writeFileSync(
+      filePath,
+      `// rewritten after the sessions were captured\nexport const rewritten = true;\n`,
+      'utf8',
+    );
     git(['add', '-A'], repositoryPath);
     git(['commit', '--quiet', '-m', `refactor: rewrite ${target.path}`], repositoryPath);
   }
@@ -350,7 +375,9 @@ function applyStaleness(
     const isStale = result.status === 'stale' || result.status === 'possibly_stale';
     if (shouldBeStale && isStale) detected += 1;
     if (shouldBeStale !== isStale) {
-      misclassified.push(`${key}: expected ${shouldBeStale ? 'stale' : 'not stale'}, got ${result.status}`);
+      misclassified.push(
+        `${key}: expected ${shouldBeStale ? 'stale' : 'not stale'}, got ${result.status}`,
+      );
     }
   }
 
@@ -407,7 +434,8 @@ function runConfiguration(
         expectedIds.some(
           (expectedId) =>
             repositoryById.get(expectedId) !== undefined &&
-            repositoryById.get(expectedId) === repositoryById.get(response.results[0]?.evidence.id ?? ''),
+            repositoryById.get(expectedId) ===
+              repositoryById.get(response.results[0]?.evidence.id ?? ''),
         ),
       // Source attribution: every returned result must carry session, commit, and repository.
       provenanceComplete: compact.every(
@@ -434,7 +462,10 @@ function runConfiguration(
     queries: count,
     top1: rate((outcome) => outcome.top1),
     top5: rate((outcome) => outcome.top5),
-    mrr: round(outcomes.reduce((sum, outcome) => sum + outcome.reciprocalRank, 0) / Math.max(1, count), 3),
+    mrr: round(
+      outcomes.reduce((sum, outcome) => sum + outcome.reciprocalRank, 0) / Math.max(1, count),
+      3,
+    ),
     repositoryAttribution: rate((outcome) => outcome.repositoryCorrect),
     provenanceComplete: rate((outcome) => outcome.provenanceComplete),
     distractorsPerQuery: round(
@@ -442,7 +473,12 @@ function runConfiguration(
       2,
     ),
     medianLatencyMs: round(median(outcomes.map((outcome) => outcome.latencyMs))),
-    p95LatencyMs: round(percentile(outcomes.map((outcome) => outcome.latencyMs), 0.95)),
+    p95LatencyMs: round(
+      percentile(
+        outcomes.map((outcome) => outcome.latencyMs),
+        0.95,
+      ),
+    ),
     medianResponseChars: Math.round(median(outcomes.map((outcome) => outcome.responseChars))),
     outcomes,
   };
@@ -498,7 +534,11 @@ async function main(): Promise<void> {
       memoryGB: round(totalmem() / 1024 ** 3, 1),
       node: process.version,
       dbSizeKB: round(
-        (context.db.prepare<[], { size: number }>(`SELECT page_count * page_size AS size FROM pragma_page_count(), pragma_page_size()`).get()?.size ?? 0) / 1024,
+        (context.db
+          .prepare<[], { size: number }>(
+            `SELECT page_count * page_size AS size FROM pragma_page_count(), pragma_page_size()`,
+          )
+          .get()?.size ?? 0) / 1024,
       ),
     };
 
@@ -506,9 +546,7 @@ async function main(): Promise<void> {
     process.stdout.write(
       `${'configuration'.padEnd(38)} top-1  top-5   MRR   repo  noise  median ms  chars\n`,
     );
-    process.stdout.write(
-      `${'-'.repeat(38)} -----  -----  -----  -----  -----  ---------  -----\n`,
-    );
+    process.stdout.write(`${'-'.repeat(38)} -----  -----  -----  -----  -----  ---------  -----\n`);
     for (const result of results) {
       process.stdout.write(
         `${result.label.padEnd(38)} ` +
@@ -527,7 +565,9 @@ async function main(): Promise<void> {
     if (misses.length > 0) {
       process.stdout.write('\nQueries the shipped configuration misses entirely:\n');
       for (const miss of misses) {
-        process.stdout.write(`  - "${miss.query}" (from ${miss.from}, expected ${miss.expected.join(', ')})\n`);
+        process.stdout.write(
+          `  - "${miss.query}" (from ${miss.from}, expected ${miss.expected.join(', ')})\n`,
+        );
       }
     }
     if (freshness.misclassified.length > 0) {

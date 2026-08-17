@@ -22,7 +22,7 @@ import type {
 /**
  * Generic JSONL adapter — the documented, always-available import path.
  *
- * This exists so that Workspace Evidence is never blocked on a vendor format. Any agent that can
+ * This exists so that wctx is never blocked on a vendor format. Any agent that can
  * emit one JSON object per line, or a single JSON document with a `messages` array, can be
  * imported. It is also the format the fixtures and the demo use, which means the demo exercises a
  * real code path rather than a special case.

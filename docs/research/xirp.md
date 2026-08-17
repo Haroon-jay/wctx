@@ -58,7 +58,7 @@ Evidence: `squab --help` output, captured 2026-08-13.
 }
 ```
 
-Implications for Workspace Evidence:
+Implications for wctx:
 
 - `cwd` gives repository attribution for free.
 - `currentPath` points at the **underlying agent's** transcript file.
@@ -139,7 +139,7 @@ Two distinct ids exist and must not be conflated:
 
 Caveat (**LIKELY**): `session-parse <squabId>` returns the *current* harness session id in the
 `sessionId` field. For a session that has been moved or forked, the harness id therefore
-identifies only the latest leg. Workspace Evidence stores the squab id as `externalId` and the
+identifies only the latest leg. wctx stores the squab id as `externalId` and the
 harness id as adapter metadata.
 
 ## 6. Repository / working directory attribution
@@ -180,7 +180,7 @@ squab hook-capabilities claude
 
 `squab hook-script <agent> <event> --daemon-url <url>` emits an installable hook script that
 POSTs a `squab.hook/v1` envelope. So a `stop`-event hook is the natural automatic-finalization
-trigger. Classified LIKELY because Workspace Evidence has not installed or exercised such a
+trigger. Classified LIKELY because wctx has not installed or exercised such a
 hook — doing so would mutate Xirp/harness settings files, which this research explicitly avoided.
 `$CHIRP_HOME/hook-scripts/` and `hook-auth.token` exist, confirming Xirp already uses this path.
 
@@ -203,7 +203,7 @@ configuration is sufficient for Xirp users.
 
 `--session-history`, `session-parse`, `--available-harnesses`, `hook-capabilities`, and
 `--orchestrator-list` are all read-only reporting commands. Combined with read-only access to
-the harness transcript at `currentPath`, they cover every field Workspace Evidence needs.
+the harness transcript at `currentPath`, they cover every field wctx needs.
 
 ---
 

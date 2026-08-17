@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
  * confuse tooling and could be committed by accident.
  */
 
-export const DEMO_ROOT = process.env.WCTX_DEMO_ROOT ?? '/tmp/workspace-evidence-demo';
+export const DEMO_ROOT = process.env.WCTX_DEMO_ROOT ?? '/tmp/wctx-demo';
 export const DEMO_DATA_DIR = join(DEMO_ROOT, '.wctx-data');
 
 const GIT_ENV = {

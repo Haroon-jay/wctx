@@ -8,8 +8,8 @@ pnpm demo
 ```
 
 No API key, no network, no account. The demo creates three synthetic git repositories under
-`/tmp/workspace-evidence-demo`, uses its own data directory, and never touches
-`~/.workspace-evidence`. Re-running it reproduces the same state exactly.
+`/tmp/wctx-demo`, uses its own data directory, and never touches
+`~/.wctx`. Re-running it reproduces the same state exactly.
 
 What it shows, in five beats:
 
@@ -27,7 +27,7 @@ What it shows, in five beats:
 ## Trying it by hand
 
 ```bash
-export WORKSPACE_EVIDENCE_HOME=/tmp/workspace-evidence-demo/.wctx-data
+export WCTX_HOME=/tmp/wctx-demo/.wctx-data
 
 pnpm dev workspace show docs-platform
 pnpm dev repo show upload-sdk-demo
@@ -106,7 +106,7 @@ wctx sessions finalize <session-id> --fixture ./evidence.json
 ### Claude Code
 
 ```bash
-claude mcp add workspace-evidence -- wctx mcp
+claude mcp add wctx -- wctx mcp
 ```
 
 ### Codex and other MCP clients
@@ -114,7 +114,7 @@ claude mcp add workspace-evidence -- wctx mcp
 ```json
 {
   "mcpServers": {
-    "workspace-evidence": {
+    "wctx": {
       "command": "wctx",
       "args": ["mcp"]
     }
@@ -122,7 +122,7 @@ claude mcp add workspace-evidence -- wctx mcp
 }
 ```
 
-Add `"env": { "WORKSPACE_EVIDENCE_HOME": "/path/to/data" }` to point at a non-default data directory.
+Add `"env": { "WCTX_HOME": "/path/to/data" }` to point at a non-default data directory.
 
 ### Xirp
 

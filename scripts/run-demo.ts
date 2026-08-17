@@ -45,7 +45,7 @@ function step(number: number, title: string): void {
 
 async function main(): Promise<void> {
   out();
-  out(bold('Workspace Evidence — cross-repository session context for coding agents'));
+  out(bold('wctx — cross-repository session context for coding agents'));
   out(dim('Everything below runs locally. No API key, no network, no cloud account.'));
 
   // -------------------------------------------------------------------------
@@ -162,7 +162,7 @@ async function main(): Promise<void> {
     out('  without anyone pasting a transcript.');
     out();
     out(dim('  Explore it yourself:'));
-    out(dim(`    export WORKSPACE_EVIDENCE_HOME=${DEMO_DATA_DIR}`));
+    out(dim(`    export WCTX_HOME=${DEMO_DATA_DIR}`));
     out(dim('    pnpm dev workspace show docs-platform'));
     out(dim('    pnpm dev search "uploadDocument retry" --repo upload-sdk-demo --explain'));
     out(dim('    pnpm dev sessions show <session-id> --events'));

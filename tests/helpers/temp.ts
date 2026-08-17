@@ -6,7 +6,7 @@ import { openContext, type Context } from '../../src/db/connection.js';
 
 /**
  * Test helpers. Each test gets its own data directory and its own throwaway git repositories, so
- * tests never touch the developer's real `~/.workspace-evidence`.
+ * tests never touch the developer's real `~/.wctx`.
  */
 
 export function tempDir(prefix = 'wctx-test-'): string {

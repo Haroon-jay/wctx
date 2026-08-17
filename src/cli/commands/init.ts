@@ -39,9 +39,7 @@ export function printInit(result: InitResult, options: { json: boolean }): void 
     printJson(result);
     return;
   }
-  heading(
-    result.createdDatabase ? 'Initialized Workspace Evidence' : 'Workspace Evidence is ready',
-  );
+  heading(result.createdDatabase ? 'Initialized wctx' : 'wctx is ready');
   keyValues([
     ['data directory', result.home],
     ['database', result.database],

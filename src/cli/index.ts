@@ -10,6 +10,7 @@ import { registerSessionCommands } from './commands/sessions.js';
 import { registerEvidenceCommands } from './commands/evidence.js';
 import { registerSearchCommand } from './commands/search.js';
 import { registerRuntimeCommands } from './commands/runtime.js';
+import { registerCaptureCommand } from './commands/capture.js';
 
 const VERSION = '0.1.0';
 
@@ -19,11 +20,11 @@ export function buildProgram(): Command {
   program
     .name('wctx')
     .description(
-      'Workspace Evidence — cross-repository session context for coding agents.\n' +
+      'wctx — cross-repository session context for coding agents.\n' +
         'Local-first: nothing leaves this machine.',
     )
     .version(VERSION, '-v, --version')
-    .option('--data-dir <path>', 'override the data directory (default $WORKSPACE_EVIDENCE_HOME)')
+    .option('--data-dir <path>', 'override the data directory (default $WCTX_HOME)')
     .option('--json', 'machine-readable output on stdout; diagnostics go to stderr', false)
     .option('--log-level <level>', 'debug | info | warn | error | silent')
     .showHelpAfterError();
@@ -58,6 +59,7 @@ export function buildProgram(): Command {
   registerEvidenceCommands(program, exec);
   registerSearchCommand(program, exec);
   registerRuntimeCommands(program, exec);
+  registerCaptureCommand(program, exec);
 
   return program;
 }

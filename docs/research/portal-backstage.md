@@ -20,13 +20,13 @@ Backstage's model separates the unit of software from the unit of grouping:
 - **Domain** — a group of related systems sharing terminology and business purpose.
 - **API** — the explicit boundary between components.
 
-The load-bearing idea for Workspace Evidence is the *boundary* argument: a system encapsulates
+The load-bearing idea for wctx is the *boundary* argument: a system encapsulates
 components so consumers can depend on a stable surface while implementations change
 independently.
 
 Mapped onto our domain:
 
-| Backstage | Workspace Evidence | Why |
+| Backstage | wctx | Why |
 |---|---|---|
 | Component | Repository | The unit an agent actually edits |
 | System | Workspace | The unit of shared engineering context |
@@ -69,7 +69,7 @@ Two takeaways:
 1. **One server, small surface.** A single MCP entry point over the same service layer the CLI
    uses — no parallel business logic, no separate UI backend.
 2. **Auth is out of scope.** Portal's bearer/OAuth model exists because Portal is a shared,
-   networked product. Workspace Evidence is a local stdio server owned by one user, so the
+   networked product. wctx is a local stdio server owned by one user, so the
    process boundary *is* the auth boundary. No tokens are introduced.
 
 Not borrowed: the catalog UI, scaffolder, Soundcheck scorecards, plugin architecture, HTTP
@@ -96,5 +96,5 @@ retrieval layer.
 
 ## Non-affiliation
 
-Workspace Evidence is an independent open-source experiment inspired by public ideas from Xirp,
+wctx is an independent open-source experiment inspired by public ideas from Xirp,
 Spotify Portal, Backstage, and MCP. It is not affiliated with or endorsed by Spotify.

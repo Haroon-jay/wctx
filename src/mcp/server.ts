@@ -5,10 +5,10 @@ import { createLogger, setLogger } from '../shared/logger.js';
 import { callTool, TOOLS } from './tools.js';
 import { listResources, readResource, RESOURCE_TEMPLATES } from './resources.js';
 
-const SERVER_NAME = 'workspace-evidence';
+const SERVER_NAME = 'wctx';
 const SERVER_VERSION = '0.1.0';
 
-const SERVER_INSTRUCTIONS = `Workspace Evidence gives you engineering context from *previous* coding
+const SERVER_INSTRUCTIONS = `wctx gives you engineering context from *previous* coding
 sessions across the repositories related to the one you are working in.
 
 Use it like this:
@@ -132,6 +132,6 @@ export async function runMcpServer(options: McpServerOptions = {}): Promise<void
 
   await server.connect(transport);
   process.stderr.write(
-    `workspace-evidence MCP server running on stdio (${TOOLS.length} tools, data dir ${context.paths.home})\n`,
+    `wctx MCP server running on stdio (${TOOLS.length} tools, data dir ${context.paths.home})\n`,
   );
 }

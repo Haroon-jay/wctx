@@ -1,45 +1,56 @@
 # LinkedIn draft
 
-## Draft
+## The post
 
-> I was experimenting with Xirp and got interested in the context layer behind the coding-agent
-> experience.
+> I've been using Xirp as my coding-agent setup for a while, and I got curious about the layer
+> underneath it — not the model, the *context*. What does an agent actually know when it starts?
 >
-> In my setup I didn't have a Portal-backed context layer available, and that exposed a practical
-> problem I'd been working around without noticing.
+> In my setup I didn't have a Portal-backed context layer available. That turned out to be useful,
+> because it made me notice a problem I'd been working around for months without naming it.
 >
-> A session in one repository would work out something important about another — that the bug is
-> actually in the SDK, that the retry belongs one layer down, that nobody ever answered whether a
-> retry can reuse an expired session. Then the session ends. A week later I open a fresh session in
-> that other repository and it starts from zero. My workaround was pasting the old conversation in,
-> which carries no provenance and silently goes stale.
+> A session in one repo would work something out about another. That the bug isn't in the UI, it's in
+> the SDK. That the retry belongs one layer down. That nobody ever answered whether a retry can reuse
+> an expired session. Then the session ends, and a week later I open a fresh one in that other repo
+> and it starts from nothing. My workaround was pasting the old conversation in — which carries no
+> provenance, and quietly goes stale the moment the code moves.
 >
-> So I built a small local experiment: it turns finished coding sessions into evidence-backed
-> workspace context and exposes it to future agents through MCP.
+> So I built a lightweight local thing: **wctx**. It turns finished coding sessions into
+> evidence-backed workspace context and serves it to future agents over MCP.
 >
-> A session in repo A records findings, decisions, and open questions. Each one is attached to the
-> repository it's *about* — usually not the one the session ran in — with the files, symbols, and the
-> commit it was true at. A fresh session in repo B asks a plain question and gets them back, each
-> result explaining why it was selected: "same workspace", "docs-ui uses upload-sdk (direct consumer)",
-> "matches symbol uploadDocument".
+> One command at the end of a session:
 >
-> Then the part I care most about: it checks whether the code has moved on. Every finding is diffed
-> against its source commit, so the agent is told "current", "needs verification", or "stale" instead
-> of being handed a confident claim about code that changed last Tuesday.
+>     wctx capture --summary "traced the upload failure into the SDK" \
+>       --finding "SDK swallows the 419 :: returns it as terminal, no retry" \
+>       --repo my-sdk --file "src/upload/upload.ts#uploadDocument"
 >
-> Two things I learned building it.
+> Each finding is attached to the repository it's *about* — usually not the one I was working in —
+> with the files, symbols, and the commit it was true at. Later, from a different repo, a fresh agent
+> asks a plain question and gets them back, each result explaining why it was selected: "same
+> workspace", "docs-ui uses upload-sdk (direct consumer)", "matches symbol uploadDocument".
 >
-> First, provenance is per-repository or it's meaningless. My first version attached the session's
-> commit to every finding — so a finding about the SDK carried the UI's SHA, which doesn't exist in the
-> SDK's history, and every cross-repo staleness check silently returned "unknown". The exact case the
-> tool existed for, quietly broken.
+> The part I care most about: it checks whether the code has moved on. Every finding is diffed against
+> its source commit, so the agent is told "current", "needs verification", or "stale" — instead of
+> being handed a confident claim about code that changed last Tuesday.
 >
-> Second, my evaluation didn't prove what I wanted. Plain full-text search matched my
-> relation-aware ranking on hit-rate; the corpus wasn't hard enough to tell them apart. What the
-> topology did measurably buy was ordering precision and, more usefully, zero results leaking in from
-> an unrelated product. That's a narrower claim, and it's the one in the README.
+> Three things I learned building it.
 >
-> Local-first: SQLite and FTS5, no cloud account, no embeddings, four dependencies, nothing leaves the
+> **Provenance is per-repository or it's meaningless.** My first version attached the session's commit
+> to every finding. So a finding about the SDK carried the UI's SHA — which doesn't exist in the SDK's
+> history — and every cross-repo staleness check silently returned "unknown". The exact case the tool
+> existed for, quietly broken. I only found it because I tested against a real session instead of my
+> own fixtures.
+>
+> **My evaluation didn't prove what I wanted.** Plain SQLite full-text search matched my
+> relation-aware ranking on hit rate; my test corpus wasn't hard enough to tell them apart. What the
+> topology *did* measurably buy was better ordering and — more usefully — zero results leaking in from
+> an unrelated project. That's a narrower claim, and it's the one in the README.
+>
+> **A confident wrong answer is the failure mode worth engineering against.** So freshness returns
+> "unknown" rather than guessing, workspace inference stops and asks rather than picking, and there's
+> no clever heuristic that infers findings from transcript prose. Anything that would produce
+> plausible nonsense didn't get built.
+>
+> Local-first: SQLite and FTS5, four dependencies, no cloud account, no embeddings, nothing leaves the
 > machine.
 >
 > Your product is rarely one repository. Why should your coding agent's memory be?
@@ -51,12 +62,12 @@
 
 ## Shorter version
 
-> A session in your UI repo works out the bug is actually in your SDK. The session ends. Next week you
-> open a fresh session in the SDK and that knowledge is gone.
+> A session in your UI repo works out that the bug is actually in your SDK. The session ends. Next
+> week you open a fresh session in the SDK and that knowledge is gone.
 >
-> I built a local MCP server that fixes this for my own setup: finished coding sessions become
-> structured evidence attached to the repository they're *about*, with the files, symbols, and commit
-> they were true at. A fresh session in a related repo retrieves them, is told why each one was
+> I built **wctx** to fix this for my own setup: one command at the end of a session turns what you
+> learned into evidence attached to the repository it's *about*, with the files, symbols, and commit
+> it was true at. A fresh session in a related repo retrieves it, is told why each result was
 > selected, and is told whether the code has changed since.
 >
 > SQLite + FTS5, four dependencies, nothing leaves the machine.
@@ -71,21 +82,35 @@
 Say:
 
 - "I didn't have that context layer available in my setup."
-- "Inspired by the architecture."
-- "Independent experiment."
-- "Not affiliated with Spotify."
+- "Inspired by the architecture." / "Independent experiment." / "Not affiliated with Spotify."
 - Concrete measured numbers, or none at all.
+- The bugs. They're the most credible part of the post — everyone claims a clean build.
 
 Do not say:
 
-- "Spotify Portal is unavailable to everyone." (It is a real product, and it is now on the AWS
-  Marketplace.)
+- "Spotify Portal is unavailable to everyone." It's a real product, and it's now on the AWS
+  Marketplace.
 - "Xirp doesn't support Portal."
-- "I rebuilt Spotify Portal." (Different product: Portal is a hosted, team-scoped catalog with an
-  authenticated HTTP MCP endpoint. This is a local stdio server with no account.)
-- "I invented persistent coding-agent memory." (agentmemory, context-router, engram, byterover, and
-  others got there first; the README compares honestly.)
+- "I rebuilt Spotify Portal." Different product: Portal is a hosted, team-scoped catalog with an
+  authenticated HTTP MCP endpoint; this is a local stdio server with no account.
+- "I invented persistent coding-agent memory." agentmemory, context-router, engram, byterover and
+  others got there first — the README compares honestly, and DeepSeek Harness independently shipped a
+  session-search subsystem while this was being built.
 - Any productivity claim. No "40% faster", no "10x", no "never re-explain your codebase again".
+
+## Before posting
+
+Two judgment calls to make deliberately, not by default:
+
+1. **The Xirp disclosure.** `docs/research/xirp.md` documents another vendor's internals — an
+   environment variable, an internal CLI, its schema strings, and its storage backend. All of it is
+   observable by running `--help` on software you licensed, no Xirp code is included, and it's
+   genuinely useful to other Xirp users. Publishing as-is is defensible; just decide it on purpose,
+   since a public map of a shipped product's internal CLI is the sort of thing a vendor may not love.
+2. **Who you tell.** Don't cold-message Spotify engineers — unsolicited "look what I built inspired by
+   your product" reads as a pitch. Publish it and let it stand. If you want technical engagement, the
+   public Backstage community is the on-topic venue, and the thing to lead with is session-derived
+   evidence with provenance and staleness — not the catalog, where theirs is far better than mine.
 
 ## Accompanying media
 

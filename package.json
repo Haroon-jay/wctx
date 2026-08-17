@@ -1,7 +1,7 @@
 {
-  "name": "workspace-evidence-mcp",
+  "name": "wctx",
   "version": "0.1.0",
-  "description": "Cross-repository session context for coding agents. Local-first MCP server + CLI.",
+  "description": "wctx — workspace context for coding agents. Local-first MCP server that shares session evidence across related repositories.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -39,5 +39,18 @@
     "vitest": "^4.1.10"
   },
   "license": "MIT",
-  "author": "Haroon Jawad"
+  "author": "Haroon Jawad",
+  "keywords": [
+    "mcp",
+    "coding-agent",
+    "context",
+    "memory",
+    "monorepo",
+    "multi-repo",
+    "sqlite",
+    "fts5",
+    "provenance",
+    "claude-code",
+    "codex"
+  ]
 }

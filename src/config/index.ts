@@ -78,22 +78,38 @@ export interface Paths {
   configFile: string;
 }
 
+/** The pre-rename default, still honoured when a store already exists there. */
+const LEGACY_HOME = '.workspace-evidence';
+const DEFAULT_HOME = '.wctx';
+
 /**
- * Resolution order: explicit `--data-dir`, then `WORKSPACE_EVIDENCE_HOME`, then
- * `~/.workspace-evidence`.
+ * Resolution order: explicit `--data-dir`, then `WCTX_HOME`, then the legacy
+ * `WCTX_HOME`, then `~/.wctx` — falling back to `~/.wctx` when that is
+ * where the data actually lives.
+ *
+ * The legacy paths are honoured rather than migrated: silently moving somebody's database during a
+ * rename is a worse failure than reading from where they put it.
  */
 export function resolveHome(dataDir?: string): string {
   if (dataDir && dataDir.trim() !== '') return resolve(dataDir);
-  const fromEnv = process.env.WORKSPACE_EVIDENCE_HOME;
-  if (fromEnv && fromEnv.trim() !== '') return resolve(fromEnv);
-  return join(homedir(), '.workspace-evidence');
+
+  for (const variable of ['WCTX_HOME', 'WCTX_HOME']) {
+    const fromEnv = process.env[variable];
+    if (fromEnv && fromEnv.trim() !== '') return resolve(fromEnv);
+  }
+
+  const preferred = join(homedir(), DEFAULT_HOME);
+  if (existsSync(preferred)) return preferred;
+
+  const legacy = join(homedir(), LEGACY_HOME);
+  return existsSync(legacy) ? legacy : preferred;
 }
 
 export function paths(dataDir?: string): Paths {
   const home = resolveHome(dataDir);
   return {
     home,
-    db: join(home, 'workspace-evidence.db'),
+    db: join(home, 'wctx.db'),
     transcripts: join(home, 'transcripts'),
     imports: join(home, 'imports'),
     redacted: join(home, 'redacted'),

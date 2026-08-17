@@ -21,8 +21,8 @@ Verifiable claims:
 ## Where data is stored
 
 ```text
-~/.workspace-evidence/          # override with $WORKSPACE_EVIDENCE_HOME or --data-dir
-├── workspace-evidence.db       # catalog, sessions, evidence, search indexes
+~/.wctx/          # override with $WCTX_HOME or --data-dir
+├── wctx.db       # catalog, sessions, evidence, search indexes
 ├── transcripts/                # raw imported transcripts
 ├── redacted/                   # redacted copies
 └── config.json

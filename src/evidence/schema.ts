@@ -72,7 +72,12 @@ export type EvidenceInput = z.infer<typeof EvidenceInput>;
  * enum. They are all normalized into the one evidence table.
  */
 export const FinalizeSessionInput = z.object({
-  sessionId: z.string().min(1),
+  /**
+   * Optional so an agent can record findings without knowing any id: the capture path falls back to
+   * the ambient session (`CHIRP_SESSION_ID`). May also be a harness or orchestrator session id that
+   * has not been imported yet — it is imported on demand.
+   */
+  sessionId: z.string().min(1).optional(),
   summary: z.string().min(1).max(5000),
   findings: z
     .array(

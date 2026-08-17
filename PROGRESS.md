@@ -7,7 +7,7 @@ Environment: Node v24.3.0, pnpm 11.5.1, git 2.41.0, macOS (darwin 25.5.0), Xirp 
 SQLite 3.53.4, TypeScript 7.0.2.
 
 **Current state: the vertical slice is complete and the definition of done is met except for the
-optional web UI.** 168 tests passing; `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm demo`, and
+optional web UI.** 177 tests passing; `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm demo`, and
 `pnpm eval` all pass — verified from a fresh `git clone` as well as in place.
 
 The Xirp adapter has been exercised against a **real live session**, not only fixtures. That found a
@@ -78,6 +78,18 @@ Results in `docs/evaluation-results.json`, methodology and limitations in `docs/
 Honest outcome: the corpus is not hard enough to differentiate hit-rate (top-5 = 1.00 everywhere).
 Topology measurably improved ordering (MRR 0.839 → 0.867), made repository attribution exact, and
 eliminated unrelated-repository results (0.20 → 0.00 per query).
+
+## Post-brief work ✅
+
+- **`wctx capture`** — one command that imports the current session if needed and records what it
+  learned, defaulting to the ambient session (`CHIRP_SESSION_ID`). The MCP `finalize_session` tool
+  now resolves-or-imports too, so an agent can pass its own harness session id and never has to know
+  an internal one. This closed the sharpest usability gap in the tool.
+- **Renamed to `wctx`** (command, package, product) with `~/.wctx` and `WCTX_HOME`; the legacy home
+  and env var are still honoured so an existing store is never orphaned.
+- **Self-match prevention** in search (`excludeSessionId`), adopted after reviewing DeepSeek
+  Harness's session-query subsystem.
+- **Live Xirp verification**, which found and fixed the single-manifest payload bug.
 
 ## Phase 11 — Documentation ✅
 

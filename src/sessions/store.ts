@@ -11,7 +11,7 @@ import type { Repository } from '../catalog/types.js';
 import { getWorkspaceBySlug, requireWorkspace } from '../catalog/workspaces.js';
 import { canonicalizePath, headCommit, currentBranch } from '../git/repository.js';
 import { redact } from '../security/redaction.js';
-import { duplicate, notFound } from '../shared/errors.js';
+import { notFound, WctxError } from '../shared/errors.js';
 import { contentHash, newId } from '../shared/ids.js';
 import { nowIso, toIso } from '../shared/time.js';
 import { logger } from '../shared/logger.js';
@@ -164,9 +164,15 @@ export function importSession(
       .prepare<[string], { id: string }>(`SELECT id FROM sessions WHERE content_hash = ?`)
       .get(fingerprint);
     if (existingByHash !== undefined) {
-      throw duplicate(
+      throw new WctxError(
+        'DUPLICATE',
         `This session has already been imported as ${existingByHash.id}`,
-        'Pass --force to import it again.',
+        {
+          hint: 'Pass --force to import it again.',
+          // Carried so a caller whose intent is "ensure stored" (capture) can resolve to the
+          // existing session instead of parsing it out of the message.
+          details: { existingSessionId: existingByHash.id },
+        },
       );
     }
     if (session.externalId !== undefined) {
@@ -176,9 +182,13 @@ export function importSession(
         )
         .get(session.source, session.externalId);
       if (existingByExternal !== undefined) {
-        throw duplicate(
+        throw new WctxError(
+          'DUPLICATE',
           `Session ${session.externalId} from ${session.source} is already imported as ${existingByExternal.id}`,
-          'Pass --force to import it again.',
+          {
+            hint: 'Pass --force to import it again.',
+            details: { existingSessionId: existingByExternal.id },
+          },
         );
       }
     }

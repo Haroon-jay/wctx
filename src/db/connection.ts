@@ -37,7 +37,7 @@ function applyPragmas(db: Db, readonly: boolean): void {
   db.pragma('synchronous = NORMAL');
 }
 
-/** Opens the database, honoring --data-dir / WORKSPACE_EVIDENCE_HOME, and verifies the schema. */
+/** Opens the database, honoring --data-dir / WCTX_HOME, and verifies the schema. */
 export function openContext(options: OpenOptions = {}): Context {
   const p = paths(options.dataDir);
 

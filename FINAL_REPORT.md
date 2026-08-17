@@ -1,6 +1,6 @@
 # Final report
 
-Workspace Evidence 0.1.0, built 2026-08-13 → 2026-08-17.
+wctx 0.1.0, built 2026-08-13 → 2026-08-17.
 
 **The prototype's thesis works:** a completed coding session in one repository becomes structured,
 sourced evidence, and a fresh session in a related repository retrieves and verifies it through MCP —
@@ -194,7 +194,7 @@ use:
 
 ## Security notes
 
-Where data is stored: `~/.workspace-evidence/` (or `$WORKSPACE_EVIDENCE_HOME`, or `--data-dir`) —
+Where data is stored: `~/.wctx/` (or `$WCTX_HOME`, or `--data-dir`) —
 SQLite database, raw transcripts, redacted transcripts, config. OS home-directory permissions; no
 encryption at rest.
 

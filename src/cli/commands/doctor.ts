@@ -208,7 +208,7 @@ export function printDoctor(report: DoctorReport, options: { json: boolean }): v
   }
   println();
   println(bold('MCP setup'));
-  println(`  Claude Code:  ${cyan('claude mcp add workspace-evidence -- wctx mcp')}`);
+  println(`  Claude Code:  ${cyan('claude mcp add wctx -- wctx mcp')}`);
   println(`  Codex / other clients: see ${cyan('docs/demo.md')} for a config snippet.`);
   println();
   println(
