@@ -7,8 +7,13 @@ Environment: Node v24.3.0, pnpm 11.5.1, git 2.41.0, macOS (darwin 25.5.0), Xirp 
 SQLite 3.53.4, TypeScript 7.0.2.
 
 **Current state: the vertical slice is complete and the definition of done is met except for the
-optional web UI.** 159 tests passing; `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm demo`, and
-`pnpm eval` all pass.
+optional web UI.** 168 tests passing; `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm demo`, and
+`pnpm eval` all pass — verified from a fresh `git clone` as well as in place.
+
+The Xirp adapter has been exercised against a **real live session**, not only fixtures. That found a
+payload-shape bug (see `docs/research/xirp.md` and commit `944ef6a`) that fixtures could not have
+surfaced: importing a real session produced no repository, branch, or commit. Fixed and covered by
+regression tests built from captured, scrubbed payloads.
 
 ---
 
@@ -85,14 +90,15 @@ KNOWN_LIMITATIONS, FINAL_REPORT.
 
 ## What was tested
 
-`pnpm test` — 159 tests across 9 files. Unit tests cover path normalization, slug validation, FTS
+`pnpm test` — 168 tests across 10 files. Unit tests cover path normalization, slug validation, FTS
 query escaping, ranking boosts, redaction, adapter normalization, and migrations. Integration tests
 run against real SQLite databases and real git repositories in temp directories, covering catalog
 duplication, session import and attribution, the cross-repository acceptance test, freshness
 classification, and the MCP tool surface.
 
 Manually verified: the CLI end to end, the MCP wire protocol via `scripts/mcp-probe.mjs`, `pnpm demo`,
-`pnpm eval`, and the compiled `dist/` CLI.
+`pnpm eval`, the compiled `dist/` CLI, a live Xirp session import, and a full clean-clone run
+(`install` → `typecheck` → `build` → `test` → `demo`).
 
 ## Important assumptions
 
