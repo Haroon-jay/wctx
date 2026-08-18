@@ -56,13 +56,14 @@ export function registerWorkspaceCommands(program: Command, exec: Exec): void {
           }
           heading(`Workspaces (${workspaces.length})`);
           table(
-            ['SLUG', 'NAME', 'REPOS', 'SESSIONS', 'EVIDENCE', 'STALE'],
+            ['SLUG', 'NAME', 'REPOS', 'SESSIONS', 'EVIDENCE', 'UNCHECKED', 'STALE'],
             workspaces.map((item) => [
               item.slug,
               item.name,
               String(item.stats.repositories),
               String(item.stats.sessions),
               String(item.stats.evidence),
+              String(item.stats.uncheckedEvidence),
               String(item.stats.staleEvidence),
             ]),
           );
@@ -94,7 +95,8 @@ export function registerWorkspaceCommands(program: Command, exec: Exec): void {
             ['repositories', String(stats.repositories)],
             ['sessions', String(stats.sessions)],
             ['evidence', String(stats.evidence)],
-            ['stale evidence', String(stats.staleEvidence)],
+            ['unchecked evidence', String(stats.uncheckedEvidence)],
+            ['known stale', String(stats.staleEvidence)],
             ['open questions', String(stats.unresolvedQuestions)],
           ]);
 

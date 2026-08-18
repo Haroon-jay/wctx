@@ -72,12 +72,24 @@ export function excerptBody(body: string, maxChars: number): string {
   return `${cut.slice(0, boundary > 0 ? boundary : maxChars).trimEnd()}…`;
 }
 
-const FRESHNESS_LABEL: Record<string, string> = {
+/**
+ * The single agent-facing vocabulary for freshness.
+ *
+ * One state used to surface under three names in a single session — `unchecked` from search,
+ * `needs-verification` from get_evidence, and the raw `possibly_stale` from
+ * verify_finding_freshness, which skipped this map entirely. An agent cannot reason about a
+ * distinction that is only a naming accident, so every surface goes through here.
+ */
+export const FRESHNESS_LABEL: Record<string, string> = {
   current: 'current',
   possibly_stale: 'needs-verification',
   stale: 'stale',
   unknown: 'unknown',
+  unchecked: 'unchecked',
 };
+
+/** Labels a raw freshness status for agent-facing output. */
+export const freshnessStatusLabel = (status: string): string => FRESHNESS_LABEL[status] ?? status;
 
 /** Short freshness label used in compact listings. */
 export const freshnessLabel = (item: EvidenceItem): string =>
@@ -241,9 +253,13 @@ export function renderSearchResponse(response: SearchResponse, excerptChars: num
 
   for (const result of response.results) {
     const compact = toCompactResult(result, excerptChars);
+    // The id leads the metadata line because the closing instruction tells the agent to call
+    // get_evidence, which requires it. Omitting it from the text block — the only part that reaches
+    // the model in most clients — made that follow-up impossible without a second search.
     lines.push(`## ${result.rank}. ${compact.title}`);
     lines.push(
-      `${compact.kind} · ${compact.source.repository ?? 'unattributed repository'} · ` +
+      `\`${compact.id}\` · ` +
+        `${compact.kind} · ${compact.source.repository ?? 'unattributed repository'} · ` +
         `session ${compact.source.sessionId} · commit ${compact.source.commit ?? 'unknown'} · ` +
         `captured ${relativeAge(compact.source.capturedAt)} · freshness: ${compact.freshness.status}` +
         (compact.confidence === undefined ? '' : ` · confidence ${compact.confidence.toFixed(2)}`),

@@ -41,11 +41,33 @@ export async function buildDemoWorkspace(): Promise<DemoWorkspace> {
   const uploadSdk = createGitRepo(
     'upload-sdk-demo',
     {
-      'src/upload/uploadDocument.ts':
-        'export async function uploadDocument() {\n' +
-        '  const response = await post("/session/image");\n' +
-        '  if (response.status === 419) return { ok: false, reason: "session-expired" };\n' +
-        '  return { ok: true };\n}\n',
+      // Deliberately shaped so that line 14 — the line the evidence fixture records — falls inside
+      // uploadDocument. A fixture pointing at a line the file does not have would make the
+      // line-range freshness check silently report "changed elsewhere" for real edits.
+      'src/upload/uploadDocument.ts': [
+        `import { post } from '../transport';`,
+        ``,
+        `export interface UploadResult {`,
+        `  ok: boolean;`,
+        `  reason?: 'session-expired' | 'rejected' | 'network';`,
+        `}`,
+        ``,
+        `/**`,
+        ` * Uploads a uploaded file to the storage service.`,
+        ` */`,
+        `export async function uploadDocument(blob: Blob): Promise<UploadResult> {`,
+        `  const response = await post('/session/image', blob);`,
+        ``,
+        `  if (response.status === 419) {`,
+        `    return { ok: false, reason: 'session-expired' };`,
+        `  }`,
+        `  if (response.status >= 400) {`,
+        `    return { ok: false, reason: 'rejected' };`,
+        `  }`,
+        `  return { ok: true };`,
+        `}`,
+        ``,
+      ].join('\n'),
       'src/index.ts': 'export * from "./session/uploadDocument.js";\n',
     },
     { parent: repoParent },

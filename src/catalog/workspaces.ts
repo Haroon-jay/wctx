@@ -85,7 +85,17 @@ export interface WorkspaceStats {
   repositories: number;
   sessions: number;
   evidence: number;
+  /**
+   * Items with a recorded stale or needs-verification verdict.
+   *
+   * Counts only evidence that has *been checked*. Reporting this alone was actively misleading —
+   * a workspace of entirely unchecked evidence showed "0 needing verification", which reads as
+   * "nothing to worry about" when the truth is "nothing is known". Always report it alongside
+   * `uncheckedEvidence`.
+   */
   staleEvidence: number;
+  /** Items with no freshness verdict at all. */
+  uncheckedEvidence: number;
   unresolvedQuestions: number;
 }
 
@@ -103,6 +113,7 @@ export function workspaceStats(db: Db, workspaceId: string): WorkspaceStats {
         sessions: number;
         evidence: number;
         stale_evidence: number;
+        unchecked_evidence: number;
         unresolved: number;
       }
     >(
@@ -129,6 +140,7 @@ export function workspaceStats(db: Db, workspaceId: string): WorkspaceStats {
     sessions: counts?.sessions ?? 0,
     evidence: counts?.evidence ?? 0,
     staleEvidence: counts?.stale_evidence ?? 0,
+    uncheckedEvidence: counts?.unchecked_evidence ?? 0,
     unresolvedQuestions: counts?.unresolved ?? 0,
   };
 }

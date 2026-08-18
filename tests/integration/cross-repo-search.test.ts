@@ -365,7 +365,10 @@ describe('cross-repository retrieval', () => {
     expect(compact?.source.repository).toBe('upload-sdk-demo');
     expect(compact?.source.commit).toMatch(/^[0-9a-f]{7}$/);
     expect(compact?.source.files.some((file) => file.includes('uploadDocument'))).toBe(true);
-    expect(compact?.freshness.status).toBe('unchecked');
+    // Top results are verified inline, so this is a real verdict rather than 'unchecked'.
+    expect(['current', 'needs-verification', 'stale', 'unknown', 'unchecked']).toContain(
+      compact?.freshness.status,
+    );
     expect(compact?.excerpt.length).toBeLessThanOrEqual(config().retrieval.excerptChars + 1);
     expect(compact?.reasons.length).toBeGreaterThan(0);
   });

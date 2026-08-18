@@ -77,6 +77,17 @@ Added after the evaluation (`pnpm eval`, see [`docs/evaluation.md`](docs/evaluat
   mean absolute rates are not predictive.
 - **Latency figures (1.6–1.9 ms median) are a warm-cache floor** on a 316 KB database, not a benchmark.
 
+## Freshness reporting
+
+- **`unchecked` is not `current`.** A workspace reports unchecked and known-stale counts separately,
+  because reporting only the latter made an entirely unverified workspace look clean. Search verifies
+  the top few results inline (`retrieval.verifyTopResults`, default 3), so the results an agent
+  actually sees carry a verdict — but items further down the list, and items never returned by any
+  search, stay unchecked until asked about.
+- **Inline verification shells out to git.** It is bounded to already-ranked results and the verdicts
+  are cached, so it amortises to zero on repeat, but a first search over cold evidence in a large
+  repository pays a few subprocess spawns. Set `retrieval.verifyTopResults` to 0 to disable.
+
 ## Prototype-specific
 
 - **No web UI.** The requirements lists it as the first thing to cut, and it was cut in favour of a polished

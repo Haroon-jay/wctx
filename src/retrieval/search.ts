@@ -19,6 +19,7 @@ import {
   type ScoringContext,
 } from './ranking.js';
 import { queryTerms, toMatchQuery } from './query.js';
+import { verifyEvidenceFreshness } from '../evidence/freshness.js';
 
 /**
  * Cross-repository evidence retrieval.
@@ -61,6 +62,13 @@ export interface SearchOptions {
   weights?: Partial<Config['ranking']>;
   /** Prefix-match query tokens. Slightly better recall, slightly worse precision. */
   prefix?: boolean;
+  /**
+   * Verify freshness for this many top results before returning, overriding the configured default.
+   *
+   * Set to 0 by callers that must not touch git — the evaluation does this so its latency figures
+   * measure retrieval rather than subprocess time.
+   */
+  verifyTopResults?: number;
   /**
    * Disables topology *filtering* (not ranking), so results from unrelated repositories are
    * allowed through.
@@ -194,6 +202,27 @@ export function search(db: Db, config: Config, options: SearchOptions): SearchRe
   const results: SearchResult[] = scored
     .slice(0, limit)
     .map((item, index) => ({ ...item, rank: index + 1 }));
+
+  // Fill in freshness for the results actually being returned. Ranking already happened, so this is
+  // bounded by `verifyTopResults` rather than by the candidate set, and cached verdicts make repeat
+  // searches free.
+  const toVerify = options.verifyTopResults ?? config.retrieval.verifyTopResults;
+  if (toVerify > 0) {
+    for (const result of results.slice(0, toVerify)) {
+      if (result.evidence.freshness !== undefined) continue;
+      try {
+        const verdict = verifyEvidenceFreshness(db, result.evidence.id);
+        result.evidence.freshness = {
+          status: verdict.status,
+          checkedAt: verdict.checkedAt,
+          ...(verdict.explanation === '' ? {} : { explanation: verdict.explanation }),
+        };
+      } catch {
+        // A failed verification must never fail the search: the result is still useful, and its
+        // freshness simply stays unchecked.
+      }
+    }
+  }
 
   // --- sessions with no matching evidence ----------------------------------
   // A session may be relevant even when nobody has recorded structured evidence from it yet. These

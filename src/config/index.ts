@@ -44,6 +44,18 @@ export const RetrievalSchema = z.object({
   includeRelatedRepositories: z.boolean().default(true),
   /** How many relation hops still count as "related" for retrieval. */
   maxRelationDepth: z.number().int().min(1).max(4).default(2),
+  /**
+   * Verify freshness for this many top results during a search.
+   *
+   * The documented flow is search → get_evidence → verify_finding_freshness: three round-trips before
+   * an agent can trust anything, and search reported `unchecked` for precisely the item it was about
+   * to recommend. Verifying a handful of *already-ranked* results is bounded work, and verdicts are
+   * cached, so it amortises to zero on repeat. This is not the per-candidate git call the cache exists
+   * to avoid — that would run over the whole over-fetched candidate set.
+   *
+   * 0 disables it.
+   */
+  verifyTopResults: z.number().int().min(0).max(10).default(3),
 });
 
 export const XirpSchema = z.object({

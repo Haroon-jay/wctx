@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { verifyEvidenceFreshness, verifyWorkspaceFreshness } from '../../src/evidence/freshness.js';
 import { createEvidence, listEvidence, requireEvidence } from '../../src/evidence/store.js';
 import { requireWorkspace } from '../../src/catalog/workspaces.js';
+import { readFileSync } from 'node:fs';
 import { git } from '../helpers/temp.js';
 import { commitFiles, removeFile } from '../helpers/temp.js';
 import { buildDemoWorkspace, type DemoWorkspace } from '../helpers/workspace.js';
@@ -102,6 +103,67 @@ describe('evidence freshness', () => {
     expect(result.status).toBe('stale');
     expect(result.changedFiles).toEqual(['src/upload/uploadDocument.ts']);
     expect(result.explanation).toMatch(/All 1 referenced file\(s\) changed/);
+  });
+
+  it('ignores changes outside the referenced line range', () => {
+    // The finding points at line 14 (inside uploadDocument). Editing the import at the top of the
+    // file changes the file but not the subject, and file-granularity would wrongly flag it — which on
+    // a real corpus makes almost everything read as needs-verification.
+    const original = readFileSync(join(demo.uploadSdk, 'src/upload/uploadDocument.ts'), 'utf8');
+    commitFiles(
+      demo.uploadSdk,
+      {
+        'src/upload/uploadDocument.ts': original.replace(
+          "import { post } from '../transport';",
+          "import { post } from '../transport';\n// unrelated comment added at the top",
+        ),
+      },
+      'chore: touch the imports',
+    );
+
+    const result = verifyEvidenceFreshness(db(), uploadSdkFinding().id);
+    expect(result.status).toBe('current');
+    expect(result.explanation).toMatch(/changed outside the referenced line range/);
+    expect(result.explanation).toMatch(/does not affect this claim's subject/);
+  });
+
+  it('reports a change inside the referenced line range', () => {
+    const original = readFileSync(join(demo.uploadSdk, 'src/upload/uploadDocument.ts'), 'utf8');
+    commitFiles(
+      demo.uploadSdk,
+      {
+        'src/upload/uploadDocument.ts': original.replace(
+          '  if (response.status === 419) {',
+          '  if (response.status === 419 || response.status === 401) {',
+        ),
+      },
+      'fix: also treat 401 as expired',
+    );
+
+    const result = verifyEvidenceFreshness(db(), uploadSdkFinding().id);
+    // One referenced file, and its recorded range was touched, so every reference changed.
+    expect(result.status).toBe('stale');
+    expect(result.changedFiles).toEqual(['src/upload/uploadDocument.ts']);
+  });
+
+  it('falls back to file granularity when no line range was recorded', () => {
+    const finding = uploadSdkFinding();
+    db()
+      .prepare(
+        `UPDATE file_references SET line_start = NULL, line_end = NULL WHERE evidence_id = ?`,
+      )
+      .run(finding.id);
+
+    const original = readFileSync(join(demo.uploadSdk, 'src/upload/uploadDocument.ts'), 'utf8');
+    commitFiles(
+      demo.uploadSdk,
+      { 'src/upload/uploadDocument.ts': `// leading comment\n${original}` },
+      'chore: comment',
+    );
+
+    // Without a range there is nothing to intersect, so any change to the file counts.
+    const result = verifyEvidenceFreshness(db(), finding.id);
+    expect(result.status).toBe('stale');
   });
 
   it('reports stale when a referenced file was deleted', () => {

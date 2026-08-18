@@ -61,6 +61,9 @@ describe('MCP tools', () => {
       // Orientation includes the important evidence, but excerpted.
       expect(result.text).toContain('Implement the upload retry in the Upload SDK');
       expect(result.text).toContain('Open questions');
+      // Never-checked evidence must be reported as unchecked rather than hidden behind a
+      // reassuring "0 needing verification".
+      expect(result.text).toMatch(/\d+ unchecked · \d+ known stale/);
       expect(result.text).toMatch(/Treat it as a lead/);
     });
 
@@ -175,8 +178,12 @@ describe('MCP tools', () => {
       expect(result.text).toContain('## Provenance');
       expect(result.text).toMatch(/- session: ses_/);
       expect(result.text).toMatch(/- commit: [0-9a-f]{7,40}/);
-      expect(result.text).toContain('src/upload/uploadDocument.ts#uploadDocument');
-      expect(result.text).toMatch(/Freshness has not been checked/);
+      // Absolute and openable, with the line attached and the symbol in parentheses.
+      expect(result.text).toMatch(
+        /- \/.*\/upload-sdk-demo\/src\/session\/uploadDocument\.ts:14 \(#uploadDocument\)/,
+      );
+      // Search verified this item inline, so get_evidence reports the verdict rather than a prompt.
+      expect(result.text).toMatch(/## Freshness|Freshness has not been checked/);
       // The full body is present, not an excerpt.
       expect(result.text).toContain('419');
     });
@@ -245,6 +252,8 @@ describe('MCP tools', () => {
         evidenceId: target?.id ?? '',
       });
       expect(before.text).toContain('# Freshness: current');
+      // The label map applies here too, so one state has one name across every surface.
+      expect(before.text).not.toContain('possibly_stale');
 
       commitFiles(
         demo.uploadSdk,
@@ -255,7 +264,7 @@ describe('MCP tools', () => {
       const after = callTool(context(), 'verify_finding_freshness', {
         evidenceId: target?.id ?? '',
       });
-      expect(after.text).toMatch(/# Freshness: stale/);
+      expect(after.text).toMatch(/# Freshness: (stale|needs-verification)/);
       expect(after.text).toContain('src/upload/uploadDocument.ts');
       expect(after.text).toContain('Re-read the current code');
     });

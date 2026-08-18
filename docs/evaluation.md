@@ -37,9 +37,9 @@ Measured 2026-08-17 on the environment recorded in `evaluation-results.json`
 
 | Configuration | top-1 | top-5 | MRR | repo attribution | unrelated results / query | median latency | median response |
 |---|---|---|---|---|---|---|---|
-| A. plain FTS5 | 0.73 | 1.00 | 0.839 | 0.93 | **0.20** | 1.86 ms | 4.3 KB |
-| B. + workspace | 0.73 | 1.00 | 0.836 | 0.93 | 0.00 | 1.71 ms | 4.5 KB |
-| C. + relations, files, symbols, trust | 0.73 | 1.00 | **0.867** | **1.00** | 0.00 | 1.62 ms | 5.0 KB |
+| A. plain FTS5 | 0.73 | 1.00 | 0.839 | 0.93 | **0.20** | 1.75 ms | 4.3 KB |
+| B. + workspace | 0.73 | 1.00 | 0.836 | 0.93 | 0.00 | 1.63 ms | 4.5 KB |
+| C. + relations, files, symbols, trust | 0.73 | 1.00 | **0.867** | **1.00** | 0.00 | 1.57 ms | 5.0 KB |
 
 Note that B's MRR is fractionally *lower* than A's (0.836 vs 0.839) — within noise on 15 queries.
 Repository and workspace boosts alone did not improve ordering on this corpus; what they did was
@@ -104,7 +104,10 @@ Evidence is spread across all three repositories and all seven kinds, with confi
    schemas the MCP write tool uses.
 3. Three files are rewritten and committed; every evidence item is then verified for freshness.
 4. Each of the 15 queries is run under each configuration, from the repository the query names.
-   Every query is executed once to warm statement preparation, then timed.
+   Every query is executed once to warm statement preparation, then timed. Inline freshness
+   verification (`verifyTopResults`) is disabled here: it is a product feature but shells out to git,
+   and these figures are meant to measure retrieval rather than subprocess spawning. Freshness
+   accuracy is scored separately.
 5. Metrics are computed per configuration over identical inputs.
 
 Queries and their expected evidence were written **before** any ranking weight was tuned, and the
@@ -123,7 +126,7 @@ Stated plainly, because a small synthetic benchmark is easy to over-read.
   wording, FTS5 alone finds the right item. A corpus with many near-duplicate findings across more
   repositories would be needed to show whether the topology signals help *find* things rather than
   only *order* them. That is the obvious next experiment.
-- **Latency is a floor, not a benchmark.** Warm cache, warm statements, ~200 KB database, one
+- **Latency is a floor, not a benchmark.** Warm cache, warm statements, 316 KB database, one
   process. It says the retrieval path is not a bottleneck at this scale; it says nothing about
   100,000 evidence items.
 - **Freshness detection is mechanical.** 8/8 measures whether a git diff is read correctly. It does

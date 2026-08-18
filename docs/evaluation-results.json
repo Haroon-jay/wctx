@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-17T13:56:41.061Z",
+  "generatedAt": "2026-08-18T16:07:27.042Z",
   "environment": {
     "platform": "darwin 25.5.0",
     "cpu": "Apple M2 Pro",
@@ -34,8 +34,8 @@
       "repositoryAttribution": 0.933,
       "provenanceComplete": 1,
       "distractorsPerQuery": 0.2,
-      "medianLatencyMs": 1.86,
-      "p95LatencyMs": 3.58,
+      "medianLatencyMs": 1.75,
+      "p95LatencyMs": 3.02,
       "medianResponseChars": 4332,
       "outcomes": [
         {
@@ -50,14 +50,14 @@
           "repositoryCorrect": false,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 3.5831669999970472,
+          "latencyMs": 3.0192089999982272,
           "responseChars": 4509,
           "returned": [
-            "ev_c63bec4b639c4661ab18",
-            "ev_63081f58771b42c4b926",
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_0173c47740084ba3950b"
+            "ev_6c51ed1097604f4396cb",
+            "ev_7ce94cc6e31046d5bf40",
+            "ev_54e892b3562d48a08bb7",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_81316248b7ea4453869c"
           ]
         },
         {
@@ -72,14 +72,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.950541999998677,
+          "latencyMs": 1.8675419999999576,
           "responseChars": 4557,
           "returned": [
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_63081f58771b42c4b926",
-            "ev_c4864691b6bc43cd8732",
-            "ev_0173c47740084ba3950b"
+            "ev_54e892b3562d48a08bb7",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_7ce94cc6e31046d5bf40",
+            "ev_aad0156ea0ec47658ad8",
+            "ev_81316248b7ea4453869c"
           ]
         },
         {
@@ -94,14 +94,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 2,
-          "latencyMs": 2.2869580000005953,
+          "latencyMs": 1.7521249999990687,
           "responseChars": 4258,
           "returned": [
-            "ev_f50cf72a6a654df68653",
-            "ev_5185057eca034854ab36",
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_ca294e0c803849d8b7ac",
-            "ev_3b1cc8347a284c4bad36"
+            "ev_cf7e92a3849e4be499fc",
+            "ev_baa9ada04f394d8dad52",
+            "ev_54e892b3562d48a08bb7",
+            "ev_3b04643bfea142618dea",
+            "ev_02bd585ba2ca44879df0"
           ]
         },
         {
@@ -118,14 +118,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 0.7914999999993597,
+          "latencyMs": 0.7567500000004657,
           "responseChars": 4623,
           "returned": [
-            "ev_ba91057fe6694b09aaf6",
-            "ev_c4864691b6bc43cd8732",
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_74e4b3bea502488ea81c",
-            "ev_63081f58771b42c4b926"
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_aad0156ea0ec47658ad8",
+            "ev_54e892b3562d48a08bb7",
+            "ev_cb07c0894cef4e2f8df3",
+            "ev_7ce94cc6e31046d5bf40"
           ]
         },
         {
@@ -140,14 +140,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.509541999999783,
+          "latencyMs": 2.1906249999992724,
           "responseChars": 4332,
           "returned": [
-            "ev_9866f0a4ae71482c98a2",
-            "ev_0173c47740084ba3950b",
-            "ev_b158a238c51b4957b723",
-            "ev_8f1179122bef4f98b8fb",
-            "ev_28a044e6c58d43c4b592"
+            "ev_664a9297119a40dfbe81",
+            "ev_81316248b7ea4453869c",
+            "ev_a067d0587ef44b9cbfa2",
+            "ev_e09a647b0c1745daa882",
+            "ev_52f310719f524142b70d"
           ]
         },
         {
@@ -162,14 +162,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.8620000000009895,
+          "latencyMs": 1.6752080000005662,
           "responseChars": 4293,
           "returned": [
-            "ev_28a044e6c58d43c4b592",
-            "ev_3b1cc8347a284c4bad36",
-            "ev_0173c47740084ba3950b",
-            "ev_b158a238c51b4957b723",
-            "ev_8abe7eed17654abcb26a"
+            "ev_52f310719f524142b70d",
+            "ev_02bd585ba2ca44879df0",
+            "ev_81316248b7ea4453869c",
+            "ev_a067d0587ef44b9cbfa2",
+            "ev_5d5c64a33399403c9e03"
           ]
         },
         {
@@ -184,14 +184,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.9934589999975287,
+          "latencyMs": 2.228041000002122,
           "responseChars": 4412,
           "returned": [
-            "ev_3b1cc8347a284c4bad36",
-            "ev_0173c47740084ba3950b",
-            "ev_0de15df3df5540b28af8",
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_63081f58771b42c4b926"
+            "ev_02bd585ba2ca44879df0",
+            "ev_81316248b7ea4453869c",
+            "ev_83019ba05e844b4cbeb0",
+            "ev_54e892b3562d48a08bb7",
+            "ev_7ce94cc6e31046d5bf40"
           ]
         },
         {
@@ -206,14 +206,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.3282920000019658,
+          "latencyMs": 1.3346249999995052,
           "responseChars": 4484,
           "returned": [
-            "ev_c7860199ce8d42b1be56",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_c4864691b6bc43cd8732",
-            "ev_3b1cc8347a284c4bad36",
-            "ev_6f3b0d992b8e4cbe9578"
+            "ev_1e79eadb0eae4e749011",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_aad0156ea0ec47658ad8",
+            "ev_02bd585ba2ca44879df0",
+            "ev_06794b8c25c84133863f"
           ]
         },
         {
@@ -228,12 +228,12 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.1795419999980368,
+          "latencyMs": 1.398084000000381,
           "responseChars": 2453,
           "returned": [
-            "ev_c85b80ba400b4fd3944e",
-            "ev_77cdc66b7ff84d8ebe02",
-            "ev_8abe7eed17654abcb26a"
+            "ev_1e7cede37fd2459e93de",
+            "ev_151644d18513446fbc2b",
+            "ev_5d5c64a33399403c9e03"
           ]
         },
         {
@@ -249,14 +249,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.2912500000020373,
+          "latencyMs": 1.8316669999985606,
           "responseChars": 4240,
           "returned": [
-            "ev_8abe7eed17654abcb26a",
-            "ev_0de15df3df5540b28af8",
-            "ev_0173c47740084ba3950b",
-            "ev_c85b80ba400b4fd3944e",
-            "ev_62d1cc0d1a6f4d05ab5a"
+            "ev_5d5c64a33399403c9e03",
+            "ev_83019ba05e844b4cbeb0",
+            "ev_81316248b7ea4453869c",
+            "ev_1e7cede37fd2459e93de",
+            "ev_292379284dd4433b894e"
           ]
         },
         {
@@ -271,12 +271,12 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 0.6942079999971611,
+          "latencyMs": 0.6172499999993306,
           "responseChars": 2555,
           "returned": [
-            "ev_80662a73280f492ab25e",
-            "ev_b158a238c51b4957b723",
-            "ev_8abe7eed17654abcb26a"
+            "ev_52759600331a41a584a5",
+            "ev_a067d0587ef44b9cbfa2",
+            "ev_5d5c64a33399403c9e03"
           ]
         },
         {
@@ -292,14 +292,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.6289170000018203,
+          "latencyMs": 1.8277080000007118,
           "responseChars": 4199,
           "returned": [
-            "ev_f50cf72a6a654df68653",
-            "ev_b158a238c51b4957b723",
-            "ev_a5f79c87248a41ff980f",
-            "ev_63081f58771b42c4b926",
-            "ev_3b1cc8347a284c4bad36"
+            "ev_cf7e92a3849e4be499fc",
+            "ev_a067d0587ef44b9cbfa2",
+            "ev_e1ba582317624a0c9b85",
+            "ev_7ce94cc6e31046d5bf40",
+            "ev_02bd585ba2ca44879df0"
           ]
         },
         {
@@ -314,14 +314,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.1585420000010345,
+          "latencyMs": 2.4447500000023865,
           "responseChars": 4442,
           "returned": [
-            "ev_0173c47740084ba3950b",
-            "ev_0de15df3df5540b28af8",
-            "ev_28a044e6c58d43c4b592",
-            "ev_0dadaf7224cc41378026",
-            "ev_ba91057fe6694b09aaf6"
+            "ev_81316248b7ea4453869c",
+            "ev_83019ba05e844b4cbeb0",
+            "ev_52f310719f524142b70d",
+            "ev_8e0221db0222421f827e",
+            "ev_ca0e1e1ff1504ad8afaf"
           ]
         },
         {
@@ -337,14 +337,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 1,
-          "latencyMs": 1.1700420000015583,
+          "latencyMs": 1.2162499999976717,
           "responseChars": 4512,
           "returned": [
-            "ev_c4864691b6bc43cd8732",
-            "ev_74e4b3bea502488ea81c",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_8f1179122bef4f98b8fb",
-            "ev_5185057eca034854ab36"
+            "ev_aad0156ea0ec47658ad8",
+            "ev_cb07c0894cef4e2f8df3",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_e09a647b0c1745daa882",
+            "ev_baa9ada04f394d8dad52"
           ]
         },
         {
@@ -360,14 +360,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 0.8960000000006403,
+          "latencyMs": 0.8931249999986903,
           "responseChars": 4131,
           "returned": [
-            "ev_8f1179122bef4f98b8fb",
-            "ev_6f3b0d992b8e4cbe9578",
-            "ev_9866f0a4ae71482c98a2",
-            "ev_2d8f9208309e4ec98624",
-            "ev_62d1cc0d1a6f4d05ab5a"
+            "ev_e09a647b0c1745daa882",
+            "ev_06794b8c25c84133863f",
+            "ev_664a9297119a40dfbe81",
+            "ev_ea186c09f20d4ec195eb",
+            "ev_292379284dd4433b894e"
           ]
         }
       ]
@@ -383,8 +383,8 @@
       "repositoryAttribution": 0.933,
       "provenanceComplete": 1,
       "distractorsPerQuery": 0,
-      "medianLatencyMs": 1.71,
-      "p95LatencyMs": 2.52,
+      "medianLatencyMs": 1.63,
+      "p95LatencyMs": 2.56,
       "medianResponseChars": 4520,
       "outcomes": [
         {
@@ -399,14 +399,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.8880409999983385,
+          "latencyMs": 2.0642079999997804,
           "responseChars": 4545,
           "returned": [
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_c63bec4b639c4661ab18",
-            "ev_63081f58771b42c4b926",
-            "ev_0173c47740084ba3950b"
+            "ev_54e892b3562d48a08bb7",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_6c51ed1097604f4396cb",
+            "ev_7ce94cc6e31046d5bf40",
+            "ev_81316248b7ea4453869c"
           ]
         },
         {
@@ -421,14 +421,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.7656669999996666,
+          "latencyMs": 1.637165999996796,
           "responseChars": 4699,
           "returned": [
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_c4864691b6bc43cd8732",
-            "ev_63081f58771b42c4b926",
-            "ev_74e4b3bea502488ea81c"
+            "ev_54e892b3562d48a08bb7",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_aad0156ea0ec47658ad8",
+            "ev_7ce94cc6e31046d5bf40",
+            "ev_cb07c0894cef4e2f8df3"
           ]
         },
         {
@@ -443,14 +443,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.1974169999994047,
+          "latencyMs": 1.7344999999986612,
           "responseChars": 4306,
           "returned": [
-            "ev_f50cf72a6a654df68653",
-            "ev_c63bec4b639c4661ab18",
-            "ev_9c566097c9a34b5ebacb",
-            "ev_63081f58771b42c4b926",
-            "ev_db6e3ddc7b1147f99df2"
+            "ev_cf7e92a3849e4be499fc",
+            "ev_6c51ed1097604f4396cb",
+            "ev_649e247b3637495caa28",
+            "ev_7ce94cc6e31046d5bf40",
+            "ev_54e892b3562d48a08bb7"
           ]
         },
         {
@@ -467,14 +467,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 0.79541700000118,
+          "latencyMs": 0.7010000000009313,
           "responseChars": 4623,
           "returned": [
-            "ev_ba91057fe6694b09aaf6",
-            "ev_c4864691b6bc43cd8732",
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_74e4b3bea502488ea81c",
-            "ev_63081f58771b42c4b926"
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_aad0156ea0ec47658ad8",
+            "ev_54e892b3562d48a08bb7",
+            "ev_cb07c0894cef4e2f8df3",
+            "ev_7ce94cc6e31046d5bf40"
           ]
         },
         {
@@ -489,14 +489,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.5155830000003334,
+          "latencyMs": 2.351416000001336,
           "responseChars": 4668,
           "returned": [
-            "ev_9866f0a4ae71482c98a2",
-            "ev_28a044e6c58d43c4b592",
-            "ev_3b1cc8347a284c4bad36",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_74e4b3bea502488ea81c"
+            "ev_664a9297119a40dfbe81",
+            "ev_52f310719f524142b70d",
+            "ev_02bd585ba2ca44879df0",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_cb07c0894cef4e2f8df3"
           ]
         },
         {
@@ -511,14 +511,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.7067080000015267,
+          "latencyMs": 1.625917000001209,
           "responseChars": 4328,
           "returned": [
-            "ev_28a044e6c58d43c4b592",
-            "ev_0173c47740084ba3950b",
-            "ev_3b1cc8347a284c4bad36",
-            "ev_8abe7eed17654abcb26a",
-            "ev_62d1cc0d1a6f4d05ab5a"
+            "ev_52f310719f524142b70d",
+            "ev_81316248b7ea4453869c",
+            "ev_02bd585ba2ca44879df0",
+            "ev_5d5c64a33399403c9e03",
+            "ev_292379284dd4433b894e"
           ]
         },
         {
@@ -533,14 +533,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.112165999998979,
+          "latencyMs": 1.9380420000015874,
           "responseChars": 4520,
           "returned": [
-            "ev_3b1cc8347a284c4bad36",
-            "ev_0173c47740084ba3950b",
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_c85b80ba400b4fd3944e",
-            "ev_74e4b3bea502488ea81c"
+            "ev_02bd585ba2ca44879df0",
+            "ev_81316248b7ea4453869c",
+            "ev_54e892b3562d48a08bb7",
+            "ev_1e7cede37fd2459e93de",
+            "ev_cb07c0894cef4e2f8df3"
           ]
         },
         {
@@ -555,14 +555,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.0962500000023283,
+          "latencyMs": 1.3872080000001006,
           "responseChars": 4527,
           "returned": [
-            "ev_c7860199ce8d42b1be56",
-            "ev_6f3b0d992b8e4cbe9578",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_c63bec4b639c4661ab18",
-            "ev_c4864691b6bc43cd8732"
+            "ev_1e79eadb0eae4e749011",
+            "ev_06794b8c25c84133863f",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_6c51ed1097604f4396cb",
+            "ev_aad0156ea0ec47658ad8"
           ]
         },
         {
@@ -577,12 +577,12 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.0022920000010345,
+          "latencyMs": 0.8314590000009048,
           "responseChars": 2492,
           "returned": [
-            "ev_c85b80ba400b4fd3944e",
-            "ev_77cdc66b7ff84d8ebe02",
-            "ev_8abe7eed17654abcb26a"
+            "ev_1e7cede37fd2459e93de",
+            "ev_151644d18513446fbc2b",
+            "ev_5d5c64a33399403c9e03"
           ]
         },
         {
@@ -598,14 +598,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.2119999999995343,
+          "latencyMs": 2.037709000000177,
           "responseChars": 4315,
           "returned": [
-            "ev_8abe7eed17654abcb26a",
-            "ev_0de15df3df5540b28af8",
-            "ev_0173c47740084ba3950b",
-            "ev_62d1cc0d1a6f4d05ab5a",
-            "ev_c85b80ba400b4fd3944e"
+            "ev_5d5c64a33399403c9e03",
+            "ev_83019ba05e844b4cbeb0",
+            "ev_81316248b7ea4453869c",
+            "ev_292379284dd4433b894e",
+            "ev_1e7cede37fd2459e93de"
           ]
         },
         {
@@ -620,12 +620,12 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 0.6361250000009022,
+          "latencyMs": 0.6717079999980342,
           "responseChars": 2594,
           "returned": [
-            "ev_80662a73280f492ab25e",
-            "ev_b158a238c51b4957b723",
-            "ev_8abe7eed17654abcb26a"
+            "ev_52759600331a41a584a5",
+            "ev_a067d0587ef44b9cbfa2",
+            "ev_5d5c64a33399403c9e03"
           ]
         },
         {
@@ -641,14 +641,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.3564169999990554,
+          "latencyMs": 1.3829159999986587,
           "responseChars": 4259,
           "returned": [
-            "ev_f50cf72a6a654df68653",
-            "ev_b158a238c51b4957b723",
-            "ev_63081f58771b42c4b926",
-            "ev_80662a73280f492ab25e",
-            "ev_a5f79c87248a41ff980f"
+            "ev_cf7e92a3849e4be499fc",
+            "ev_a067d0587ef44b9cbfa2",
+            "ev_7ce94cc6e31046d5bf40",
+            "ev_52759600331a41a584a5",
+            "ev_e1ba582317624a0c9b85"
           ]
         },
         {
@@ -663,14 +663,14 @@
           "repositoryCorrect": false,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.2902500000018335,
+          "latencyMs": 2.558999999997468,
           "responseChars": 4613,
           "returned": [
-            "ev_28a044e6c58d43c4b592",
-            "ev_0173c47740084ba3950b",
-            "ev_0de15df3df5540b28af8",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_74e4b3bea502488ea81c"
+            "ev_52f310719f524142b70d",
+            "ev_81316248b7ea4453869c",
+            "ev_83019ba05e844b4cbeb0",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_cb07c0894cef4e2f8df3"
           ]
         },
         {
@@ -686,14 +686,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.1155419999995502,
+          "latencyMs": 1.1841249999997672,
           "responseChars": 4715,
           "returned": [
-            "ev_c4864691b6bc43cd8732",
-            "ev_74e4b3bea502488ea81c",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_3b1cc8347a284c4bad36",
-            "ev_db6e3ddc7b1147f99df2"
+            "ev_aad0156ea0ec47658ad8",
+            "ev_cb07c0894cef4e2f8df3",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_02bd585ba2ca44879df0",
+            "ev_54e892b3562d48a08bb7"
           ]
         },
         {
@@ -709,14 +709,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.1109169999981532,
+          "latencyMs": 0.8945410000014817,
           "responseChars": 4188,
           "returned": [
-            "ev_8f1179122bef4f98b8fb",
-            "ev_6f3b0d992b8e4cbe9578",
-            "ev_2d8f9208309e4ec98624",
-            "ev_9866f0a4ae71482c98a2",
-            "ev_62d1cc0d1a6f4d05ab5a"
+            "ev_e09a647b0c1745daa882",
+            "ev_06794b8c25c84133863f",
+            "ev_ea186c09f20d4ec195eb",
+            "ev_664a9297119a40dfbe81",
+            "ev_292379284dd4433b894e"
           ]
         }
       ]
@@ -732,8 +732,8 @@
       "repositoryAttribution": 1,
       "provenanceComplete": 1,
       "distractorsPerQuery": 0,
-      "medianLatencyMs": 1.62,
-      "p95LatencyMs": 2.7,
+      "medianLatencyMs": 1.57,
+      "p95LatencyMs": 2.32,
       "medianResponseChars": 4995,
       "outcomes": [
         {
@@ -748,14 +748,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.3637089999974705,
+          "latencyMs": 1.948541000001569,
           "responseChars": 5382,
           "returned": [
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_0173c47740084ba3950b",
-            "ev_c63bec4b639c4661ab18",
-            "ev_63081f58771b42c4b926"
+            "ev_54e892b3562d48a08bb7",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_81316248b7ea4453869c",
+            "ev_6c51ed1097604f4396cb",
+            "ev_7ce94cc6e31046d5bf40"
           ]
         },
         {
@@ -770,14 +770,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.8473750000011933,
+          "latencyMs": 1.8562910000000556,
           "responseChars": 5466,
           "returned": [
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_c4864691b6bc43cd8732",
-            "ev_0173c47740084ba3950b",
-            "ev_63081f58771b42c4b926"
+            "ev_54e892b3562d48a08bb7",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_aad0156ea0ec47658ad8",
+            "ev_81316248b7ea4453869c",
+            "ev_7ce94cc6e31046d5bf40"
           ]
         },
         {
@@ -792,14 +792,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.0950420000008307,
+          "latencyMs": 1.6650000000008731,
           "responseChars": 5418,
           "returned": [
-            "ev_f50cf72a6a654df68653",
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_c4864691b6bc43cd8732",
-            "ev_28a044e6c58d43c4b592"
+            "ev_cf7e92a3849e4be499fc",
+            "ev_54e892b3562d48a08bb7",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_aad0156ea0ec47658ad8",
+            "ev_52f310719f524142b70d"
           ]
         },
         {
@@ -816,14 +816,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 0.7167920000028971,
+          "latencyMs": 1.0386249999974098,
           "responseChars": 5664,
           "returned": [
-            "ev_ba91057fe6694b09aaf6",
-            "ev_db6e3ddc7b1147f99df2",
-            "ev_c4864691b6bc43cd8732",
-            "ev_74e4b3bea502488ea81c",
-            "ev_63081f58771b42c4b926"
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_54e892b3562d48a08bb7",
+            "ev_aad0156ea0ec47658ad8",
+            "ev_cb07c0894cef4e2f8df3",
+            "ev_7ce94cc6e31046d5bf40"
           ]
         },
         {
@@ -838,14 +838,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.5874580000017886,
+          "latencyMs": 2.32050000000163,
           "responseChars": 4905,
           "returned": [
-            "ev_9866f0a4ae71482c98a2",
-            "ev_28a044e6c58d43c4b592",
-            "ev_3b1cc8347a284c4bad36",
-            "ev_8f1179122bef4f98b8fb",
-            "ev_0173c47740084ba3950b"
+            "ev_664a9297119a40dfbe81",
+            "ev_52f310719f524142b70d",
+            "ev_02bd585ba2ca44879df0",
+            "ev_e09a647b0c1745daa882",
+            "ev_81316248b7ea4453869c"
           ]
         },
         {
@@ -860,14 +860,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.5249170000024606,
+          "latencyMs": 1.568874999997206,
           "responseChars": 4908,
           "returned": [
-            "ev_28a044e6c58d43c4b592",
-            "ev_3b1cc8347a284c4bad36",
-            "ev_0173c47740084ba3950b",
-            "ev_0de15df3df5540b28af8",
-            "ev_8abe7eed17654abcb26a"
+            "ev_52f310719f524142b70d",
+            "ev_02bd585ba2ca44879df0",
+            "ev_81316248b7ea4453869c",
+            "ev_83019ba05e844b4cbeb0",
+            "ev_5d5c64a33399403c9e03"
           ]
         },
         {
@@ -882,14 +882,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.978833000001032,
+          "latencyMs": 1.8656250000021828,
           "responseChars": 4874,
           "returned": [
-            "ev_3b1cc8347a284c4bad36",
-            "ev_0173c47740084ba3950b",
-            "ev_0de15df3df5540b28af8",
-            "ev_63081f58771b42c4b926",
-            "ev_c85b80ba400b4fd3944e"
+            "ev_02bd585ba2ca44879df0",
+            "ev_81316248b7ea4453869c",
+            "ev_83019ba05e844b4cbeb0",
+            "ev_7ce94cc6e31046d5bf40",
+            "ev_1e7cede37fd2459e93de"
           ]
         },
         {
@@ -904,14 +904,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.0434169999971346,
+          "latencyMs": 1.3219169999974838,
           "responseChars": 5182,
           "returned": [
-            "ev_c7860199ce8d42b1be56",
-            "ev_3b1cc8347a284c4bad36",
-            "ev_ba91057fe6694b09aaf6",
-            "ev_c63bec4b639c4661ab18",
-            "ev_c4864691b6bc43cd8732"
+            "ev_1e79eadb0eae4e749011",
+            "ev_02bd585ba2ca44879df0",
+            "ev_ca0e1e1ff1504ad8afaf",
+            "ev_6c51ed1097604f4396cb",
+            "ev_aad0156ea0ec47658ad8"
           ]
         },
         {
@@ -926,12 +926,12 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 0.6989579999972193,
+          "latencyMs": 0.6972500000010768,
           "responseChars": 2764,
           "returned": [
-            "ev_c85b80ba400b4fd3944e",
-            "ev_77cdc66b7ff84d8ebe02",
-            "ev_8abe7eed17654abcb26a"
+            "ev_1e7cede37fd2459e93de",
+            "ev_151644d18513446fbc2b",
+            "ev_5d5c64a33399403c9e03"
           ]
         },
         {
@@ -947,14 +947,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.932875000002241,
+          "latencyMs": 2.0620420000013837,
           "responseChars": 5095,
           "returned": [
-            "ev_8abe7eed17654abcb26a",
-            "ev_62d1cc0d1a6f4d05ab5a",
-            "ev_0de15df3df5540b28af8",
-            "ev_c4864691b6bc43cd8732",
-            "ev_0173c47740084ba3950b"
+            "ev_5d5c64a33399403c9e03",
+            "ev_292379284dd4433b894e",
+            "ev_83019ba05e844b4cbeb0",
+            "ev_aad0156ea0ec47658ad8",
+            "ev_81316248b7ea4453869c"
           ]
         },
         {
@@ -969,12 +969,12 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 0.7995829999999842,
+          "latencyMs": 0.6492089999992459,
           "responseChars": 2878,
           "returned": [
-            "ev_80662a73280f492ab25e",
-            "ev_b158a238c51b4957b723",
-            "ev_8abe7eed17654abcb26a"
+            "ev_52759600331a41a584a5",
+            "ev_a067d0587ef44b9cbfa2",
+            "ev_5d5c64a33399403c9e03"
           ]
         },
         {
@@ -990,14 +990,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.6150000000016007,
+          "latencyMs": 1.457750000001397,
           "responseChars": 4789,
           "returned": [
-            "ev_f50cf72a6a654df68653",
-            "ev_63081f58771b42c4b926",
-            "ev_80662a73280f492ab25e",
-            "ev_3b1cc8347a284c4bad36",
-            "ev_a5f79c87248a41ff980f"
+            "ev_cf7e92a3849e4be499fc",
+            "ev_7ce94cc6e31046d5bf40",
+            "ev_52759600331a41a584a5",
+            "ev_02bd585ba2ca44879df0",
+            "ev_e1ba582317624a0c9b85"
           ]
         },
         {
@@ -1012,14 +1012,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 2.695792000002257,
+          "latencyMs": 1.779207999999926,
           "responseChars": 5299,
           "returned": [
-            "ev_0173c47740084ba3950b",
-            "ev_0de15df3df5540b28af8",
-            "ev_0dadaf7224cc41378026",
-            "ev_28a044e6c58d43c4b592",
-            "ev_ba91057fe6694b09aaf6"
+            "ev_81316248b7ea4453869c",
+            "ev_83019ba05e844b4cbeb0",
+            "ev_8e0221db0222421f827e",
+            "ev_52f310719f524142b70d",
+            "ev_ca0e1e1ff1504ad8afaf"
           ]
         },
         {
@@ -1035,14 +1035,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 1.2314579999983835,
+          "latencyMs": 1.4038330000003043,
           "responseChars": 4995,
           "returned": [
-            "ev_74e4b3bea502488ea81c",
-            "ev_c4864691b6bc43cd8732",
-            "ev_8f1179122bef4f98b8fb",
-            "ev_28a044e6c58d43c4b592",
-            "ev_ba91057fe6694b09aaf6"
+            "ev_cb07c0894cef4e2f8df3",
+            "ev_aad0156ea0ec47658ad8",
+            "ev_e09a647b0c1745daa882",
+            "ev_52f310719f524142b70d",
+            "ev_ca0e1e1ff1504ad8afaf"
           ]
         },
         {
@@ -1058,14 +1058,14 @@
           "repositoryCorrect": true,
           "provenanceComplete": true,
           "distractorHits": 0,
-          "latencyMs": 0.9159580000014103,
+          "latencyMs": 0.9000840000007884,
           "responseChars": 4643,
           "returned": [
-            "ev_8f1179122bef4f98b8fb",
-            "ev_6f3b0d992b8e4cbe9578",
-            "ev_9866f0a4ae71482c98a2",
-            "ev_2d8f9208309e4ec98624",
-            "ev_62d1cc0d1a6f4d05ab5a"
+            "ev_e09a647b0c1745daa882",
+            "ev_06794b8c25c84133863f",
+            "ev_664a9297119a40dfbe81",
+            "ev_ea186c09f20d4ec195eb",
+            "ev_292379284dd4433b894e"
           ]
         }
       ]

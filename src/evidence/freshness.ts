@@ -3,10 +3,12 @@ import type { Db } from '../db/connection.js';
 import { getRepositoryById } from '../catalog/repositories.js';
 import {
   changedFilesBetween,
+  changedLineRanges,
   commitExists,
   fileExistsAtCommit,
   headCommit,
   isGitAvailable,
+  rangesOverlap,
 } from '../git/repository.js';
 import { nowIso } from '../shared/time.js';
 import { requireEvidence } from './store.js';
@@ -24,6 +26,9 @@ import type { FreshnessStatus } from './schema.js';
  * Verdicts:
  * - `current`        — the referenced files are unchanged between the source commit and HEAD.
  * - `possibly_stale` — at least one referenced file changed. The lead is still useful; verify it.
+ *                      When a reference records a line range, only changes *overlapping that range*
+ *                      count — otherwise any edit in a large file flags every finding about it, and a
+ *                      signal that always fires gets ignored.
  * - `stale`          — a referenced file was deleted or renamed away, or every referenced file
  *                      changed. The claim's subject may no longer exist.
  * - `unknown`        — we cannot tell: no source commit, no repository on disk, the commit is gone
@@ -37,6 +42,8 @@ export interface FreshnessResult {
   evidenceId: string;
   status: FreshnessStatus;
   explanation: string;
+  /** Absolute path of the repository the diff ran in, so callers can emit openable locations. */
+  repositoryPath?: string;
   sourceCommit?: string;
   headCommit?: string;
   changedFiles: string[];
@@ -88,6 +95,7 @@ export function verifyEvidenceFreshness(db: Db, evidenceId: string): FreshnessRe
     return unknown(`The repository directory is missing from disk: ${repository.path}`);
   }
 
+  base.repositoryPath = repository.path;
   const head = headCommit(repository.path);
   if (head === undefined) {
     return unknown(`Could not read HEAD in ${repository.slug}.`);
@@ -137,15 +145,39 @@ export function verifyEvidenceFreshness(db: Db, evidenceId: string): FreshnessRe
   const changedByPath = new Map(diff.map((file) => [file.path, file.status]));
   const changed: string[] = [];
   const deleted: string[] = [];
+  /** Files that changed, but not within the lines this evidence actually points at. */
+  const changedElsewhere: string[] = [];
 
   for (const file of referenced) {
     const status = changedByPath.get(file.path);
     if (status === undefined) continue;
-    changed.push(file.path);
-    // A deletion or a rename away from the referenced path means the subject may be gone entirely.
-    if (status === 'D' || (status === 'R' && !existsSync(`${repository.path}/${file.path}`))) {
+
+    const gone = status === 'D' || (status === 'R' && !existsSync(`${repository.path}/${file.path}`));
+    if (gone) {
+      changed.push(file.path);
       deleted.push(file.path);
+      continue;
     }
+
+    // File-granularity makes almost everything read as needs-verification on a real corpus: any edit
+    // anywhere in a 300-line file flags a finding about one function in it. When the reference records
+    // a line range, intersect it with the diff hunks so the verdict is about the *subject* rather than
+    // the file. A signal that always fires gets ignored.
+    if (file.lineStart !== undefined) {
+      const ranges = changedLineRanges(repository.path, evidence.sourceCommit, head, file.path);
+      if (ranges !== undefined) {
+        const recorded = { start: file.lineStart, end: file.lineEnd ?? file.lineStart };
+        const touched = ranges.some((range) => rangesOverlap(range, recorded));
+        if (!touched) {
+          changedElsewhere.push(file.path);
+          continue;
+        }
+      }
+      // ranges === undefined means the diff could not be read; fall through and treat the file as
+      // changed rather than silently claiming the subject is untouched.
+    }
+
+    changed.push(file.path);
   }
 
   // A path that exists at the source commit but not now, and that the diff did not report (for
@@ -168,17 +200,23 @@ export function verifyEvidenceFreshness(db: Db, evidenceId: string): FreshnessRe
         : 'current';
 
   const shortRange = `${evidence.sourceCommit.slice(0, 7)}..${head.slice(0, 7)}`;
+  const elsewhereNote =
+    changedElsewhere.length === 0
+      ? ''
+      : ` ${changedElsewhere.length} file(s) changed outside the referenced line range ` +
+        `(${changedElsewhere.join(', ')}), which does not affect this claim's subject.`;
   const explanation =
     status === 'current'
-      ? `None of the ${referenced.length} referenced file(s) changed in ${shortRange}.`
+      ? `None of the ${referenced.length} referenced file(s) changed in ${shortRange}.${elsewhereNote}`
       : status === 'stale'
         ? deleted.length > 0
           ? `${deleted.length} referenced file(s) were deleted or renamed away in ${shortRange}: ` +
             `${deleted.join(', ')}. The subject of this claim may no longer exist.`
           : `All ${referenced.length} referenced file(s) changed in ${shortRange}. Re-read the code ` +
-            'before relying on this.'
+            `before relying on this.${elsewhereNote}`
         : `${changed.length} of ${referenced.length} referenced file(s) changed in ${shortRange}: ` +
-          `${changed.join(', ')}. The claim may still hold, but verify it against the current code.`;
+          `${changed.join(', ')}. The claim may still hold, but verify it against the current code.` +
+          elsewhereNote;
 
   const result: FreshnessResult = {
     ...base,

@@ -57,7 +57,8 @@ export function listResources(context: Context): ResourceDescriptor[] {
       uri: `wctx://workspace/${workspace.slug}`,
       name: `Workspace: ${workspace.name}`,
       description:
-        `${stats.repositories} repositories, ${stats.sessions} sessions, ${stats.evidence} evidence items` +
+        `${stats.repositories} repositories, ${stats.sessions} sessions, ${stats.evidence} evidence ` +
+        `items (${stats.uncheckedEvidence} unchecked, ${stats.staleEvidence} known stale)` +
         (workspace.description === undefined ? '' : ` — ${workspace.description}`),
       mimeType: 'application/json',
     });

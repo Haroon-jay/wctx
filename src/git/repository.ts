@@ -170,6 +170,46 @@ export function changedFilesBetween(
   return files;
 }
 
+export interface LineRange {
+  start: number;
+  end: number;
+}
+
+/**
+ * Line ranges that changed in one file between two commits, expressed on the **old** side.
+ *
+ * Old-side numbering is what matters here: a recorded line range refers to the file as it was at the
+ * source commit, so intersecting it with new-side numbers would compare two different coordinate
+ * systems and drift by the size of every edit above it.
+ *
+ * `-U0` makes each hunk header exactly the changed span. Returns undefined when the diff cannot be
+ * computed, which callers must treat as "unknown", not "unchanged".
+ */
+export function changedLineRanges(
+  repoPath: string,
+  from: string,
+  to: string,
+  filePath: string,
+): LineRange[] | undefined {
+  const result = git(['diff', '-U0', `${from}..${to}`, '--', filePath], repoPath);
+  if (!result.ok) return undefined;
+
+  const ranges: LineRange[] = [];
+  // @@ -oldStart,oldCount +newStart,newCount @@
+  const pattern = /^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/gm;
+  for (const match of result.stdout.matchAll(pattern)) {
+    const start = Number.parseInt(match[1] ?? '0', 10);
+    const count = match[2] === undefined ? 1 : Number.parseInt(match[2], 10);
+    // A pure insertion reports count 0 at the line *after* which content was added; treat it as
+    // touching that boundary line so an insertion inside a recorded range still counts.
+    ranges.push(count === 0 ? { start, end: start + 1 } : { start, end: start + count - 1 });
+  }
+  return ranges;
+}
+
+export const rangesOverlap = (a: LineRange, b: LineRange): boolean =>
+  a.start <= b.end && b.start <= a.end;
+
 export function fileExistsAtCommit(repoPath: string, sha: string, filePath: string): boolean {
   return git(['cat-file', '-e', `${sha}:${filePath}`], repoPath).ok;
 }

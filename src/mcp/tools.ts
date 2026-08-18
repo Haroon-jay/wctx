@@ -1,8 +1,11 @@
+import { isAbsolute } from 'node:path';
 import { z } from 'zod';
 import type { Context } from '../db/connection.js';
 import { listRelations, relatedRepositories } from '../catalog/relations.js';
 import {
   findRepositoryForPath,
+  getRepositoryById,
+  getRepositoryBySlug,
   listRepositories,
   listWorkspacesForRepository,
   requireRepository,
@@ -24,6 +27,7 @@ import {
   EVIDENCE_TRUST_PREAMBLE,
   excerptBody,
   freshnessLabel,
+  freshnessStatusLabel,
   renderSearchResponse,
   sanitizeUntrusted,
   toCompactResults,
@@ -71,6 +75,28 @@ const CurrentPath = z
     'Absolute path of the working directory the agent is running in. Used to infer the ' +
       'repository and workspace automatically; strongly recommended.',
   );
+
+
+/**
+ * Resolves a stored (repository-relative) file reference to an absolute path.
+ *
+ * Returns undefined when the owning repository is unknown or missing from disk, in which case callers
+ * fall back to the relative path rather than emitting something that looks absolute but is not.
+ */
+function absoluteFilePath(
+  db: Context['db'],
+  file: { path: string; repositorySlug?: string },
+  fallbackRepositoryId: string | undefined,
+): string | undefined {
+  if (isAbsolute(file.path)) return file.path;
+  const repository =
+    file.repositorySlug !== undefined
+      ? getRepositoryBySlug(db, file.repositorySlug)
+      : fallbackRepositoryId === undefined
+        ? undefined
+        : getRepositoryById(db, fallbackRepositoryId);
+  return repository === undefined ? undefined : `${repository.path}/${file.path}`;
+}
 
 // ---------------------------------------------------------------------------
 // workspace_overview
@@ -142,8 +168,8 @@ const workspaceOverview: ToolDefinition<typeof WorkspaceOverviewInput> = {
       workspace.description ?? '',
       '',
       `${stats.repositories} repositories · ${stats.sessions} imported sessions · ` +
-        `${stats.evidence} evidence items · ${stats.staleEvidence} needing verification · ` +
-        `${stats.unresolvedQuestions} open questions`,
+        `${stats.evidence} evidence items · ${stats.uncheckedEvidence} unchecked · ` +
+        `${stats.staleEvidence} known stale · ${stats.unresolvedQuestions} open questions`,
       '',
       '## Repositories',
     ];
@@ -340,11 +366,14 @@ const getEvidenceTool: ToolDefinition<typeof GetEvidenceInput> = {
 
     if (item.files.length > 0) {
       lines.push('', '## Files and symbols');
+      // Absolute, with the line number attached: the next thing an agent does with a file reference
+      // is read it, and a repository-relative path forces it to go looking for the checkout first.
       for (const file of item.files) {
+        const absolute = absoluteFilePath(context.db, file, item.repositoryId);
+        const location = `${absolute ?? file.path}${file.lineStart === undefined ? '' : `:${file.lineStart}`}`;
         lines.push(
-          `- ${file.path}${file.symbol === undefined ? '' : `#${file.symbol}`}` +
-            (file.lineStart === undefined ? '' : `:${file.lineStart}`) +
-            ` (${file.relation}${file.repositorySlug === undefined ? '' : `, ${file.repositorySlug}`})`,
+          `- ${location}${file.symbol === undefined ? '' : ` (#${file.symbol})`}` +
+            ` — ${file.relation}${file.repositorySlug === undefined ? '' : `, ${file.repositorySlug}`}`,
         );
       }
     }
@@ -578,7 +607,8 @@ const verifyFindingFreshness: ToolDefinition<typeof VerifyFreshnessInput> = {
   handler: (context, input) => {
     const result = verifyEvidenceFreshness(context.db, input.evidenceId);
     const lines = [
-      `# Freshness: ${result.status}`,
+      // Labelled, so this reports the same vocabulary search and get_evidence use.
+      `# Freshness: ${freshnessStatusLabel(result.status)}`,
       result.explanation,
       '',
       `source commit: ${result.sourceCommit ?? 'unknown'}`,

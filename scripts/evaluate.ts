@@ -409,6 +409,10 @@ function runConfiguration(
       limit: 5,
       weights: configuration.weights,
       disableScopeFilter: !configuration.scope,
+      // Inline freshness verification is a product feature but shells out to git, so it is disabled
+      // here: these latency figures measure retrieval, not subprocess spawning. Freshness accuracy is
+      // scored separately by applyStaleness.
+      verifyTopResults: 0,
     };
 
     // Warm the query once so the measurement is not dominated by statement preparation.
