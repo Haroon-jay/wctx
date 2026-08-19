@@ -35,6 +35,34 @@ describe('evidence freshness', () => {
     demo.cleanup();
   });
 
+  it('anchors evidence to the last commit that touched its files, not session HEAD', () => {
+    // Session HEAD is only a proxy. Commit an unrelated file so HEAD moves past the commit that last
+    // touched the referenced file: the evidence must still be anchored to the latter.
+    const headBefore = git(['rev-parse', 'HEAD'], demo.uploadSdk);
+    commitFiles(demo.uploadSdk, { 'UNRELATED.md': '# noise\n' }, 'chore: unrelated');
+    const headAfter = git(['rev-parse', 'HEAD'], demo.uploadSdk);
+    expect(headAfter).not.toBe(headBefore);
+
+    const finding = uploadSdkFinding();
+    const created = createEvidence(db(), {
+      sessionId: finding.sessionId,
+      input: {
+        kind: 'finding',
+        title: 'Anchored to the file, not the session',
+        body: 'The upload path returns 419 as terminal.',
+        repository: 'upload-sdk-demo',
+        status: 'active',
+        reviewed: false,
+        files: [{ path: 'src/upload/uploadDocument.ts', relation: 'read' }],
+      },
+    });
+
+    expect(created.sourceCommit).toBe(headBefore);
+    expect(created.sourceCommit).not.toBe(headAfter);
+    // And freshness is therefore meaningful rather than diffing an unrelated baseline.
+    expect(verifyEvidenceFreshness(db(), created.id).status).toBe('current');
+  });
+
   it('reports current when no referenced file has changed', () => {
     const result = verifyEvidenceFreshness(db(), uploadSdkFinding().id);
     expect(result.status).toBe('current');

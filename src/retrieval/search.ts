@@ -8,6 +8,7 @@ import {
   repositoriesSharingWorkspace,
 } from '../catalog/repositories.js';
 import { relatedRepositoryMap } from '../catalog/relations.js';
+import { findRepositoryRoot } from '../git/repository.js';
 import { getWorkspaceBySlug, requireWorkspace } from '../catalog/workspaces.js';
 import { listEvidence, listFileReferences } from '../evidence/store.js';
 import type { EvidenceItem, EvidenceKind, FreshnessStatus } from '../evidence/schema.js';
@@ -87,6 +88,19 @@ export interface SearchResult extends ScoredEvidence {
 
 export interface SearchResponse {
   query: string;
+  /**
+   * Set when a path or repository was supplied but resolved to nothing registered.
+   *
+   * The dangerous failure is not an error, it is a plausible one: with no origin there is no scope
+   * filter either, so search would rank the *entire* store and answer a question about one project
+   * with confident-looking evidence from another. Callers must lead with this instead of the results.
+   */
+  unregistered?: {
+    path: string;
+    isGitRepository: boolean;
+    gitRoot?: string;
+    hint: string;
+  };
   /** The FTS5 MATCH expression actually used, for debugging and evaluation. */
   matchQuery?: string;
   origin?: {
@@ -115,6 +129,24 @@ export function search(db: Db, config: Config, options: SearchOptions): SearchRe
 
   // --- origin resolution ----------------------------------------------------
   const origin = resolveOrigin(db, options);
+  const requestedPath = options.repository ?? options.currentPath;
+  const unregistered =
+    origin === undefined && requestedPath !== undefined
+      ? describeUnregistered(requestedPath)
+      : undefined;
+
+  // A wrong-context answer is worse than no answer, so an unregistered path returns nothing at all
+  // rather than whatever else happens to be in the store.
+  if (unregistered !== undefined) {
+    return {
+      query: options.query,
+      unregistered,
+      results: [],
+      relatedSessions: [],
+      totalCandidates: 0,
+      tookMs: Math.round((performance.now() - startedAt) * 100) / 100,
+    };
+  }
   const originWorkspaceIds = new Set<string>();
   if (origin !== undefined) {
     for (const workspace of listWorkspacesForRepository(db, origin.id)) {
@@ -280,6 +312,30 @@ export function search(db: Db, config: Config, options: SearchOptions): SearchRe
     };
   }
   return response;
+}
+
+/** Explains an unresolved path, including the command that would fix it. */
+function describeUnregistered(requestedPath: string): NonNullable<SearchResponse['unregistered']> {
+  const root = findRepositoryRoot(requestedPath);
+  if (root === undefined) {
+    return {
+      path: requestedPath,
+      isGitRepository: false,
+      hint:
+        `"${requestedPath}" is not inside a git repository known to wctx, so there is no workspace ` +
+        'to search. Register one with `wctx repo add <path> --workspace <slug>`.',
+    };
+  }
+  return {
+    path: requestedPath,
+    isGitRepository: true,
+    gitRoot: root,
+    hint:
+      `Unregistered repository: ${root} is a git repository but is not registered with wctx, so ` +
+      'there is no workspace to search and no prior evidence to draw on. Run `wctx repo add . ' +
+      '--workspace <slug>` in it first. Answering from another workspace would be misleading, so ' +
+      'nothing was returned.',
+  };
 }
 
 function resolveOrigin(db: Db, options: SearchOptions): Repository | undefined {

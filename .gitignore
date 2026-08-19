@@ -20,6 +20,7 @@ logs/
 *.local.md
 notes/
 Agent*.md
+!.claude/commands/*.md
 
 .DS_Store
 .env

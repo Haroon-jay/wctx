@@ -127,6 +127,21 @@ export function commitExists(repoPath: string, sha: string): boolean {
   return git(['cat-file', '-e', `${sha}^{commit}`], repoPath).ok;
 }
 
+/**
+ * The last commit that touched any of `paths`, or undefined when none did.
+ *
+ * This is what a claim about specific code should be anchored to. Session HEAD is only a proxy: a
+ * session that spans two branches, or that reads a file nobody has touched in months, gets stamped
+ * with a commit that has nothing to do with the claim — and freshness then compares the wrong
+ * baseline. Asking git which commit last touched the referenced files answers the question directly.
+ */
+export function lastCommitTouching(repoPath: string, paths: string[]): string | undefined {
+  const relative = paths.filter((path) => path.trim() !== '');
+  if (relative.length === 0) return undefined;
+  const result = git(['log', '-1', '--format=%H', '--', ...relative], repoPath);
+  return result.ok && /^[0-9a-f]{40}$/.test(result.stdout) ? result.stdout : undefined;
+}
+
 export function commitTimestamp(repoPath: string, sha: string): string | undefined {
   const result = git(['show', '-s', '--format=%cI', sha], repoPath);
   return result.ok && result.stdout !== '' ? result.stdout : undefined;

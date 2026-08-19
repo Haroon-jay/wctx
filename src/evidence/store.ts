@@ -6,7 +6,7 @@ import {
   getRepositoryById,
   getRepositoryBySlug,
 } from '../catalog/repositories.js';
-import { canonicalizePath, headCommit } from '../git/repository.js';
+import { canonicalizePath, headCommit, lastCommitTouching } from '../git/repository.js';
 import { removeEvidenceFromIndex, reindexEvidence } from '../retrieval/index-writer.js';
 import { invalid, notFound } from '../shared/errors.js';
 import { newId } from '../shared/ids.js';
@@ -180,7 +180,13 @@ export function createEvidence(db: Db, options: CreateEvidenceOptions): Evidence
       // Provenance is resolved for the repository the evidence is *about*: the commit that
       // repository was at when the session ran. Falling back to the session's own start commit
       // would attach a SHA from a different repository, which no freshness check could resolve.
-      sourceCommit: resolveSourceCommit(db, session, repositoryId, parsed.sourceCommit),
+      sourceCommit: resolveSourceCommit(
+        db,
+        session,
+        repositoryId,
+        parsed.sourceCommit,
+        parsed.files.map((file) => file.path),
+      ),
       extractor: options.extractor ?? null,
       reviewed: parsed.reviewed ? 1 : 0,
       now,
@@ -226,9 +232,19 @@ function resolveSourceCommit(
   session: { id: string; primaryRepositoryId?: string; startCommit?: string },
   repositoryId: string | undefined,
   explicit: string | undefined,
+  filePaths: string[] = [],
 ): string | null {
   if (explicit !== undefined) return explicit;
   if (repositoryId === undefined) return session.startCommit ?? null;
+
+  // Prefer the last commit that actually touched the attached files. Session HEAD is a proxy that
+  // breaks the moment a session spans two branches, or touches code nobody has changed recently:
+  // freshness then diffs against a baseline unrelated to the claim.
+  const repository = getRepositoryById(db, repositoryId);
+  if (repository !== undefined && existsSync(repository.path) && filePaths.length > 0) {
+    const touching = lastCommitTouching(repository.path, filePaths);
+    if (touching !== undefined) return touching;
+  }
 
   const recorded = sessionRepositoryCommit(db, session.id, repositoryId);
   if (recorded !== undefined) return recorded;
@@ -237,9 +253,9 @@ function resolveSourceCommit(
     return session.startCommit;
   }
 
-  const repository = getRepositoryById(db, repositoryId);
-  if (repository !== undefined && existsSync(repository.path)) {
-    return headCommit(repository.path) ?? null;
+  const fallback = getRepositoryById(db, repositoryId);
+  if (fallback !== undefined && existsSync(fallback.path)) {
+    return headCommit(fallback.path) ?? null;
   }
   return null;
 }

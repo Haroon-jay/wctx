@@ -219,6 +219,18 @@ export function toFullEvidence(item: EvidenceItem): Record<string, unknown> {
  * is established before any transcript-derived text.
  */
 export function renderSearchResponse(response: SearchResponse, excerptChars: number): string {
+  // Leads with the problem, not the preamble: an agent that reads only the first line must not come
+  // away thinking the store had nothing to say about *its* repository.
+  if (response.unregistered !== undefined) {
+    return [
+      response.unregistered.isGitRepository
+        ? '# Unregistered repository — no search was performed'
+        : '# Not a registered repository — no search was performed',
+      '',
+      response.unregistered.hint,
+    ].join('\n');
+  }
+
   const lines: string[] = [EVIDENCE_TRUST_PREAMBLE, ''];
 
   if (response.origin?.repositorySlug !== undefined) {

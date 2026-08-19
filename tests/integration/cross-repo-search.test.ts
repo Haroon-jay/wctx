@@ -13,7 +13,7 @@ import {
   updateEvidence,
 } from '../../src/evidence/store.js';
 import { search } from '../../src/retrieval/search.js';
-import { toCompactResults } from '../../src/retrieval/format.js';
+import { renderSearchResponse, toCompactResults } from '../../src/retrieval/format.js';
 import { loadConfig, paths } from '../../src/config/index.js';
 import { fixturePath, renderFixture } from '../helpers/fixtures.js';
 import { createGitRepo, createTestEnv, tempDir, type TestEnv } from '../helpers/temp.js';
@@ -287,6 +287,36 @@ describe('cross-repository retrieval', () => {
     const slugs = new Set(response.results.map((result) => result.evidence.repositorySlug));
     expect(slugs.has('docs-ui-demo')).toBe(false);
     expect(slugs.has('upload-sdk-demo')).toBe(true);
+  });
+
+  it('refuses to answer from another workspace when the path is unregistered', () => {
+    // The dangerous failure is a plausible one: with no origin there is no scope filter either, so
+    // search would rank the whole store and answer a question about one project with confident
+    // evidence from another. That is what this guards.
+    const stranger = createGitRepo('stranger-repo', { 'a.ts': 'export const a = 1;\n' });
+
+    const response = search(env.context.db, config(), {
+      query: 'uploadDocument retry',
+      currentPath: stranger,
+    });
+
+    expect(response.results).toEqual([]);
+    expect(response.relatedSessions).toEqual([]);
+    expect(response.unregistered?.isGitRepository).toBe(true);
+    expect(response.unregistered?.hint).toMatch(/Unregistered repository/);
+    expect(response.unregistered?.hint).toMatch(/wctx repo add/);
+    // And the rendered form leads with the problem rather than the trust preamble.
+    expect(renderSearchResponse(response, 300)).toMatch(/^# Unregistered repository/);
+  });
+
+  it('explains a path that is not a git repository at all', () => {
+    const response = search(env.context.db, config(), {
+      query: 'uploadDocument',
+      currentPath: tempDir('wctx-plain-'),
+    });
+    expect(response.unregistered?.isGitRepository).toBe(false);
+    expect(response.unregistered?.hint).toMatch(/not inside a git repository/);
+    expect(response.results).toEqual([]);
   });
 
   it('survives FTS5 special characters and operator words', () => {
