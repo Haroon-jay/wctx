@@ -124,7 +124,10 @@ describe('cross-repository retrieval', () => {
     search(env.context.db, config(), { query, repository, ...overrides });
 
   it('finds Session A evidence from a fresh session in upload-sdk-demo, with reasons', () => {
-    const response = searchFrom('upload-sdk-demo', 'Has document upload expiration been investigated?');
+    const response = searchFrom(
+      'upload-sdk-demo',
+      'Has document upload expiration been investigated?',
+    );
 
     expect(response.results.length).toBeGreaterThan(0);
     const top5 = response.results.slice(0, 5);
@@ -176,7 +179,11 @@ describe('cross-repository retrieval', () => {
       sessionId: session.session.id,
       summary: 'twin findings',
       findings: [
-        { title: 'zzqq handler drops the payload', body: identicalBody, repository: 'upload-sdk-demo' },
+        {
+          title: 'zzqq handler drops the payload',
+          body: identicalBody,
+          repository: 'upload-sdk-demo',
+        },
         {
           title: 'zzqq handler drops the payload',
           body: identicalBody,
@@ -331,7 +338,9 @@ describe('cross-repository retrieval', () => {
     const hidden = searchFrom('upload-sdk-demo', 'document upload expiration');
     expect(hidden.results.map((result) => result.evidence.id)).not.toContain(second?.id);
 
-    const shown = searchFrom('upload-sdk-demo', 'document upload expiration', { includeInactive: true });
+    const shown = searchFrom('upload-sdk-demo', 'document upload expiration', {
+      includeInactive: true,
+    });
     const supersededResult = shown.results.find((result) => result.evidence.id === second?.id);
     expect(supersededResult?.reasons.join(' ')).toMatch(/superseded/);
   });

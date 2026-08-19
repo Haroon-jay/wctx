@@ -152,7 +152,8 @@ export function verifyEvidenceFreshness(db: Db, evidenceId: string): FreshnessRe
     const status = changedByPath.get(file.path);
     if (status === undefined) continue;
 
-    const gone = status === 'D' || (status === 'R' && !existsSync(`${repository.path}/${file.path}`));
+    const gone =
+      status === 'D' || (status === 'R' && !existsSync(`${repository.path}/${file.path}`));
     if (gone) {
       changed.push(file.path);
       deleted.push(file.path);

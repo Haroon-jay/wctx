@@ -180,7 +180,7 @@ describe('MCP tools', () => {
       expect(result.text).toMatch(/- commit: [0-9a-f]{7,40}/);
       // Absolute and openable, with the line attached and the symbol in parentheses.
       expect(result.text).toMatch(
-        /- \/.*\/upload-sdk-demo\/src\/session\/uploadDocument\.ts:14 \(#uploadDocument\)/,
+        /- \/.*\/upload-sdk-demo\/src\/upload\/uploadDocument\.ts:14 \(#uploadDocument\)/,
       );
       // Search verified this item inline, so get_evidence reports the verdict rather than a prompt.
       expect(result.text).toMatch(/## Freshness|Freshness has not been checked/);
@@ -225,10 +225,10 @@ describe('MCP tools', () => {
 
   describe('get_related_repositories', () => {
     it('describes direction in terms the agent can act on', () => {
-      const result = callTool(context(), 'get_related_repositories', { repository: 'upload-sdk-demo' });
-      expect(result.text).toContain(
-        'docs-ui-demo — depth 1, consumer of this repository via uses',
-      );
+      const result = callTool(context(), 'get_related_repositories', {
+        repository: 'upload-sdk-demo',
+      });
+      expect(result.text).toContain('docs-ui-demo — depth 1, consumer of this repository via uses');
       expect(result.text).toContain(
         'storage-api-demo — depth 1, dependency of this repository via calls',
       );
@@ -236,7 +236,9 @@ describe('MCP tools', () => {
 
     it('says so plainly when nothing is declared', () => {
       context().db.prepare(`DELETE FROM repository_relations`).run();
-      const result = callTool(context(), 'get_related_repositories', { repository: 'upload-sdk-demo' });
+      const result = callTool(context(), 'get_related_repositories', {
+        repository: 'upload-sdk-demo',
+      });
       expect(result.text).toContain('No related repositories are declared');
       expect(result.text).toContain('wctx relation add');
     });

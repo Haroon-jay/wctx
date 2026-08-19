@@ -51,9 +51,7 @@ export function setupDemoWorkspace(options: { quiet?: boolean } = {}): SetupResu
         description: repository.description,
         allowNonGit: false,
       });
-      log(
-        `  wctx repo add ${repository.path} --workspace docs-platform --type ${repository.type}`,
-      );
+      log(`  wctx repo add ${repository.path} --workspace docs-platform --type ${repository.type}`);
     }
 
     log('\nDeclaring how they relate…');

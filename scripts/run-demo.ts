@@ -51,11 +51,11 @@ async function main(): Promise<void> {
   // -------------------------------------------------------------------------
   step(1, 'A product that spans three repositories');
   const setup = setupDemoWorkspace({ quiet: true });
-  out(`  ${cyan('docs-ui-demo')}       ${dim('frontend')}  ${dim('uses →')} upload-sdk-demo`);
+  out(`  ${cyan('docs-ui-demo')}     ${dim('frontend')}  ${dim('uses →')} upload-sdk-demo`);
   out(
-    `  ${cyan('upload-sdk-demo')}          ${dim('sdk')}       ${dim('calls →')} storage-api-demo`,
+    `  ${cyan('upload-sdk-demo')}  ${dim('sdk')}       ${dim('calls →')} storage-api-demo`,
   );
-  out(`  ${cyan('storage-api-demo')}  ${dim('service')}`);
+  out(`  ${cyan('storage-api-demo')} ${dim('service')}`);
   out();
   out(dim(`  repositories: ${setup.root}`));
   out(dim(`  data dir:     ${setup.dataDir}`));
@@ -113,7 +113,9 @@ async function main(): Promise<void> {
     // -----------------------------------------------------------------------
     step(4, 'The same answer through MCP, which is how an agent actually gets it');
     out(`  ${dim('$')} ${cyan('wctx mcp')}   ${dim('# then the agent calls:')}`);
-    out(dim(`  search_session_evidence({ query: "…", currentPath: "${DEMO_ROOT}/upload-sdk-demo" })`));
+    out(
+      dim(`  search_session_evidence({ query: "…", currentPath: "${DEMO_ROOT}/upload-sdk-demo" })`),
+    );
     out();
     const mcpResult = callTool(context, 'search_session_evidence', {
       query: question,

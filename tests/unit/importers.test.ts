@@ -242,7 +242,10 @@ describe('Claude Code adapter', () => {
     expect(session.metadata.skippedSidechainRecords).toBe(1);
 
     const read = session.events.find((event) => event.type === 'file_read');
-    expect(read).toMatchObject({ toolName: 'Read', filePath: '/repos/upload-sdk-demo/src/upload.ts' });
+    expect(read).toMatchObject({
+      toolName: 'Read',
+      filePath: '/repos/upload-sdk-demo/src/upload.ts',
+    });
 
     const command = session.events.find((event) => event.type === 'command');
     expect(command).toMatchObject({ toolName: 'Bash', detail: 'pnpm test' });

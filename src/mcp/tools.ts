@@ -76,7 +76,6 @@ const CurrentPath = z
       'repository and workspace automatically; strongly recommended.',
   );
 
-
 /**
  * Resolves a stored (repository-relative) file reference to an absolute path.
  *

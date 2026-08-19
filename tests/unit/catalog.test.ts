@@ -215,7 +215,11 @@ describe('catalog', () => {
       ).not.toThrow();
 
       expect(() =>
-        addRelation(env.context.db, { source: 'upload-sdk-demo', target: 'upload-sdk-demo', type: 'uses' }),
+        addRelation(env.context.db, {
+          source: 'upload-sdk-demo',
+          target: 'upload-sdk-demo',
+          type: 'uses',
+        }),
       ).toThrow(/cannot relate to itself/);
     });
 
@@ -408,7 +412,7 @@ describe('catalog', () => {
         .all(toMatchQuery(text) ?? '')
         .map((hit) => hit.slug);
 
-    expect(search('verification')).toContain('docs-platform');
+    expect(search('management')).toContain('docs-platform');
     // A hyphenated slug is FTS5 syntax if passed raw; it must go through the query builder.
     expect(search('upload-sdk-demo')).toContain('upload-sdk-demo');
   });

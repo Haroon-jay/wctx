@@ -25,9 +25,7 @@ describe('FTS query construction', () => {
       'session-expired',
       'upload_session_image',
     ]);
-    expect(tokenizeQuery('src/upload/uploadDocument.ts')).toEqual([
-      'src/upload/uploadDocument.ts',
-    ]);
+    expect(tokenizeQuery('src/upload/uploadDocument.ts')).toEqual(['src/upload/uploadDocument.ts']);
     expect(tokenizeQuery('"exact phrase here" plus loose')).toEqual([
       'exact phrase here',
       'plus',
