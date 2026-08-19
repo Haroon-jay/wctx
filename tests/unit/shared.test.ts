@@ -13,7 +13,7 @@ describe('ids', () => {
 
   it('slugifies human text deterministically', () => {
     expect(slugify('Docs UI (demo)')).toBe('docs-ui-demo');
-    expect(slugify('  Upload SDK  ')).toBe('uploadSdk');
+    expect(slugify('  Upload SDK  ')).toBe('upload-sdk');
     expect(slugify('storage_api')).toBe('storage-api');
     expect(slugify('--- ---')).toBe('unnamed');
     expect(slugify('Ünïcodé Repo')).toBe('unicode-repo');
