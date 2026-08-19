@@ -92,7 +92,7 @@ loses old history.
 
 1. **Post-session processing over agent discipline** (Rewind, agentmemory): agents skip
    `save_memory` calls under load. Import and audit the transcript instead. The requirements says the
-   same in §17.3.
+   same in .
 2. **Supersession as a lifecycle, not a delete** (context-router): evidence gets
    `active | stale | disputed | superseded` rather than being removed.
 3. **Fail closed on weak evidence** (anchor): returning nothing beats returning a confident stale

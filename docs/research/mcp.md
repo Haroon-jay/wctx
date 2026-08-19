@@ -80,8 +80,8 @@ wctx://evidence/<id>
 
 ## Context-budget guidance applied
 
-The docs emphasise that tool results land in the model's context. Combined with §22 of the
-brief, our budgets are:
+The docs emphasise that tool results land in the model's context. Combined with  of the
+our budgets are:
 
 | Tool | Budget |
 |---|---|

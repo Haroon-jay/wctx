@@ -79,7 +79,7 @@ Honest outcome: the corpus is not hard enough to differentiate hit-rate (top-5 =
 Topology measurably improved ordering (MRR 0.839 → 0.867), made repository attribution exact, and
 eliminated unrelated-repository results (0.20 → 0.00 per query).
 
-## Post-brief work ✅
+## Later work ✅
 
 - **`wctx capture`** — one command that imports the current session if needed and records what it
   learned, defaulting to the ambient session (`CHIRP_SESSION_ID`). The MCP `finalize_session` tool

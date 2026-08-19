@@ -52,9 +52,7 @@ async function main(): Promise<void> {
   step(1, 'A product that spans three repositories');
   const setup = setupDemoWorkspace({ quiet: true });
   out(`  ${cyan('docs-ui-demo')}     ${dim('frontend')}  ${dim('uses →')} upload-sdk-demo`);
-  out(
-    `  ${cyan('upload-sdk-demo')}  ${dim('sdk')}       ${dim('calls →')} storage-api-demo`,
-  );
+  out(`  ${cyan('upload-sdk-demo')}  ${dim('sdk')}       ${dim('calls →')} storage-api-demo`);
   out(`  ${cyan('storage-api-demo')} ${dim('service')}`);
   out();
   out(dim(`  repositories: ${setup.root}`));

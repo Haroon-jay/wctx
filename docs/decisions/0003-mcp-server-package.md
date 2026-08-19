@@ -5,7 +5,7 @@ Status: accepted
 
 ## Context
 
-The requirements (§11) lists `@modelcontextprotocol/sdk` as the MCP dependency. The current
+The requirements () lists `@modelcontextprotocol/sdk` as the MCP dependency. The current
 official MCP TypeScript quickstart at <https://modelcontextprotocol.io/docs/develop/build-server>
 (spec revision `2026-07-28`) instead uses:
 
@@ -17,7 +17,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 npm registry, 2026-08-13: `@modelcontextprotocol/server` is at 2.0.0; `@modelcontextprotocol/sdk`
 is at 1.30.0.
 
-The requirements also instructs (§9.1) that "the current MCP documentation provides the official
+The requirements also instructs () that "the current MCP documentation provides the official
 server-building path and should be preferred over old tutorials or copied examples."
 
 ## Decision

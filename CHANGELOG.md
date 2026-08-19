@@ -73,7 +73,7 @@ verifies it through MCP.
 - `pnpm eval` — three ranking configurations over a synthetic 15-query corpus.
 - 159 tests (unit and integration against real SQLite and real git repositories).
 
-### Post-brief additions
+### Later additions
 
 - `wctx capture`: one command that imports the current session if needed and records what it learned,
   defaulting to the ambient session. The MCP `finalize_session` tool resolves-or-imports the same way,

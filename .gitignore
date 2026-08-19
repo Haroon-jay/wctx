@@ -17,6 +17,8 @@ logs/
 *.log
 
 # Local working notes, kept out of the repository
+*.local.md
+notes/
 Agent*.md
 
 .DS_Store

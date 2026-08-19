@@ -5,8 +5,7 @@ import { dirname, join } from 'node:path';
 /**
  * Synthetic demo repositories.
  *
- * Every name, path, and scenario below is invented.
- * of the problem (a UI that delegates uploads to an SDK that calls a storage service) is a common
+ * Every name, path, and scenario below is invented. The shape of the problem (a UI that delegates uploads to an SDK that calls a storage service) is a common
  * one, and is used because it makes the cross-repository point obvious in a few seconds.
  *
  * These are created *outside* the product repository — nested git repositories inside it would

@@ -43,7 +43,7 @@ handle.
 
 - Query text must be escaped/sanitised before reaching FTS5 (user text contains `"`, `*`, `-`,
   `:`, `(`, `)`, and bare `AND`/`OR`/`NEAR`, all of which are FTS5 syntax). This needs its own
-  unit tests, including the failure cases in the requirements §30.4.
+  unit tests, including the failure cases in the requirements .
 - Pure synonym queries ("document upload keeps timing out" → `uploadDocument`) are a known
   weakness. It is recorded in `KNOWN_LIMITATIONS.md` and measured, not hidden.
 - Structural boosts must compensate: a query issued *from* a repository gets the workspace,
